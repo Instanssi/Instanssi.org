@@ -46,6 +46,18 @@
       "disqualifiedOn": "Hylätty",
       "disqualifiedOff": "Ei hylätty"
     },
+    "ImportFromEventDialog": {
+      "sourceEvent": "Kopioi tapahtumasta",
+      "offsetDays": "Siirrä aikoja päivää",
+      "offsetHours": "ja tuntia",
+      "noOtherEvents": "Muita tapahtumia, joista tuoda, ei ole.",
+      "noItems": "Valitussa tapahtumassa ei ole tuotavaa.",
+      "alreadyExists": "On jo olemassa",
+      "was": "Oli:",
+      "import": "Tuo ({count})",
+      "loadFailure": "Tietojen lataus tapahtumasta epäonnistui; yritä myöhemmin uudelleen.",
+      "importFailure": "Tuonti epäonnistui; yritä myöhemmin uudelleen."
+    },
     "PreviewDialog": {
       "imageTitle": "Kuvan esikatselu",
       "videoTitle": "Videon esikatselu",
@@ -258,7 +270,11 @@
       "allStatuses": "Kaikki",
       "activeOnly": "Aktiiviset",
       "inactiveOnly": "Ei-aktiiviset",
-      "liveVoting": "Live-äänestys"
+      "liveVoting": "Live-äänestys",
+      "importFromEvent": "Tuo tapahtumasta",
+      "importTitle": "Tuo kompoja toisesta tapahtumasta",
+      "importNote": "Tuotoksia ei kopioida. Kopioidut kompot eivät ole aktiivisia, ja niiden äänestystulokset piilotetaan.",
+      "importSuccess": "Kompoja tuotu: {count}"
     },
     "CompoEditView": {
       "newTitle": "Uusi kompo",
@@ -463,7 +479,11 @@
       "filterByStatus": "Tila",
       "allStatuses": "Kaikki",
       "activeOnly": "Aktiiviset",
-      "inactiveOnly": "Ei-aktiiviset"
+      "inactiveOnly": "Ei-aktiiviset",
+      "importFromEvent": "Tuo tapahtumasta",
+      "importTitle": "Tuo kilpailuja toisesta tapahtumasta",
+      "importNote": "Osallistumisia ei kopioida. Kopioidut kilpailut eivät ole aktiivisia, ja niiden tulokset piilotetaan.",
+      "importSuccess": "Kilpailuja tuotu: {count}"
     },
     "CompetitionEditView": {
       "newTitle": "Uusi kilpailu",
@@ -746,7 +766,11 @@
       "nonTicketsOnly": "Ei-liput",
       "allVisibility": "Kaikki",
       "secretOnly": "Salaiset",
-      "publicOnly": "Julkiset"
+      "publicOnly": "Julkiset",
+      "importFromEvent": "Tuo tapahtumasta",
+      "importTitle": "Tuo tuotteita toisesta tapahtumasta",
+      "importNote": "Tuotteet kopioidaan kuvineen ja variantteineen. Kopiot eivät ole myynnissä ennen kuin otat ne käyttöön, ja salaiset tuotteet saavat uuden salaisen avaimen.",
+      "importSuccess": "Tuotteita tuotu: {count}"
     },
     "StoreItemEditView": {
       "newTitle": "Uusi tuote",

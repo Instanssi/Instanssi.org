@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { toLocalDatetime, toISODatetime, ADMIN_TIMEZONE } from "./datetime";
+import {
+    toLocalDatetime,
+    toISODatetime,
+    ADMIN_TIMEZONE,
+    shiftWallClock,
+    suggestEventOffsetDays,
+} from "./datetime";
 
 describe("datetime utilities", () => {
     describe("ADMIN_TIMEZONE", () => {
@@ -162,5 +168,42 @@ describe("datetime utilities", () => {
             const afterDST = "2024-03-31T04:30";
             expect(toLocalDatetime(toISODatetime(afterDST))).toBe(afterDST);
         });
+    });
+});
+
+describe("shiftWallClock", () => {
+    it("moves a datetime by hours", () => {
+        // 2025-01-15 18:00 EET
+        expect(shiftWallClock("2025-01-15T16:00:00Z", 26)).toBe("2025-01-16T18:00:00Z");
+    });
+
+    it("keeps the local time when crossing into summer time", () => {
+        // 2025-01-15 18:00 EET (UTC+2) -> 2025-07-16 18:00 EEST (UTC+3)
+        expect(shiftWallClock("2025-01-15T16:00:00Z", 182 * 24)).toBe("2025-07-16T15:00:00Z");
+    });
+
+    it("keeps the local time when moving backwards into winter time", () => {
+        // 2025-07-16 18:00 EEST -> 2025-01-15 18:00 EET
+        expect(shiftWallClock("2025-07-16T15:00:00Z", -182 * 24)).toBe("2025-01-15T16:00:00Z");
+    });
+
+    it("returns the same instant for a zero offset", () => {
+        expect(shiftWallClock("2025-01-15T16:00:00Z", 0)).toBe("2025-01-15T16:00:00Z");
+    });
+});
+
+describe("suggestEventOffsetDays", () => {
+    it("rounds a yearly difference to whole weeks", () => {
+        expect(suggestEventOffsetDays("2025-02-27", "2026-02-26")).toBe(364);
+        expect(suggestEventOffsetDays("2025-02-27", "2026-03-04")).toBe(371);
+    });
+
+    it("works backwards", () => {
+        expect(suggestEventOffsetDays("2026-02-26", "2025-02-27")).toBe(-364);
+    });
+
+    it("uses the exact difference when it is under half a week", () => {
+        expect(suggestEventOffsetDays("2025-02-27", "2025-02-28")).toBe(1);
+        expect(suggestEventOffsetDays("2025-02-27", "2025-02-27")).toBe(0);
     });
 });

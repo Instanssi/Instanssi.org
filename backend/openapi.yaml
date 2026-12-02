@@ -1281,6 +1281,40 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/admin/event/{event_pk}/kompomaatti/competitions/import/:
+    post:
+      operationId: admin_event_kompomaatti_competitions_import_create
+      description: Copies the selected competitions of the source event into this
+        event. All datetime fields are moved by time_offset_hours. Copied competitions
+        are inactive and their results are hidden. Participations are not copied.
+        Superusers only.
+      summary: Import competitions from another event
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventImportRequest'
+        required: true
+      security:
+      - knoxApiToken: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Competition'
+          description: ''
   /api/v2/admin/event/{event_pk}/kompomaatti/compos/:
     get:
       operationId: admin_event_kompomaatti_compos_list
@@ -1504,6 +1538,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/admin/event/{event_pk}/kompomaatti/compos/import/:
+    post:
+      operationId: admin_event_kompomaatti_compos_import_create
+      description: Copies the selected compos of the source event into this event.
+        All datetime fields are moved by time_offset_hours. Copied compos are inactive
+        and their voting results are hidden. Entries are not copied. Superusers only.
+      summary: Import compos from another event
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventImportRequest'
+        required: true
+      security:
+      - knoxApiToken: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Compo'
+          description: ''
   /api/v2/admin/event/{event_pk}/kompomaatti/entries/:
     get:
       operationId: admin_event_kompomaatti_entries_list
@@ -3021,6 +3088,40 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/admin/event/{event_pk}/store/items/import/:
+    post:
+      operationId: admin_event_store_items_import_create
+      description: Copies the selected store items of the source event into this event,
+        together with their variants and images. Copied items are not available for
+        purchase, and secret items get a new random secret key. time_offset_hours
+        is ignored. Superusers only.
+      summary: Import store items from another event
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventImportRequest'
+        required: true
+      security:
+      - knoxApiToken: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StoreItem'
+          description: ''
   /api/v2/admin/event/{event_pk}/store/receipts/:
     get:
       operationId: admin_event_store_receipts_list
@@ -7974,6 +8075,29 @@ components:
       - date
       - id
       - name
+    EventImportRequest:
+      type: object
+      description: Request body for the import-from-event actions.
+      properties:
+        source_event:
+          type: integer
+        ids:
+          type: array
+          items:
+            type: integer
+          description: IDs of the objects in the source event to copy.
+          maxItems: 500
+          minItems: 1
+        time_offset_hours:
+          type: integer
+          maximum: 87840
+          minimum: -87840
+          default: 0
+          description: Hours to add to every datetime field of the copied objects.
+            Applied in local wall-clock time, so times stay the same across DST changes.
+      required:
+      - ids
+      - source_event
     EventRequest:
       type: object
       description: Staff serializer for events.

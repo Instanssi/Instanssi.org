@@ -12,6 +12,12 @@
                     </template>
                     {{ t("CompetitionsView.newCompetition") }}
                 </v-btn>
+                <v-btn v-if="auth.isSuperUser()" class="ml-2" variant="tonal" @click="openImport">
+                    <template #prepend>
+                        <FontAwesomeIcon :icon="faFileImport" />
+                    </template>
+                    {{ t("CompetitionsView.importFromEvent") }}
+                </v-btn>
                 <v-text-field
                     v-model="tableState.search.value"
                     variant="outlined"
@@ -86,11 +92,22 @@
                 </v-data-table-server>
             </v-row>
         </v-col>
+        <ImportFromEventDialog
+            ref="importDialog"
+            :event-id="eventId"
+            :title="t('CompetitionsView.importTitle')"
+            :note="t('CompetitionsView.importNote')"
+            :columns="importColumns"
+            time-offset
+            :load-items="loadImportItems"
+            :import-items="importItems"
+            @imported="onImported"
+        />
     </LayoutBase>
 </template>
 
 <script setup lang="ts">
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faFileImport, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { debounce, parseInt } from "lodash-es";
 import { type Ref, computed, inject, ref, watch } from "vue";
@@ -101,6 +118,10 @@ import * as api from "@instanssi/api";
 import type { Competition } from "@instanssi/api";
 import BooleanIcon from "@/components/table/BooleanIcon.vue";
 import DateTimeCell from "@/components/table/DateTimeCell.vue";
+import ImportFromEventDialog, {
+    type ImportColumn,
+    type ImportSourceItem,
+} from "@/components/dialogs/ImportFromEventDialog.vue";
 import LayoutBase, { type BreadcrumbItem } from "@/components/layout/LayoutBase.vue";
 import LongTextCell from "@/components/table/LongTextCell.vue";
 import TableActionButtons from "@/components/table/TableActionButtons.vue";
@@ -276,5 +297,45 @@ function createCompetition(): void {
         params: { eventId: eventId.value },
         query: route.query,
     });
+}
+
+const importDialog: Ref<InstanceType<typeof ImportFromEventDialog> | undefined> = ref(undefined);
+const importColumns = computed<ImportColumn[]>(() => [
+    {
+        key: "participation_end",
+        title: t("CompetitionsView.headers.participationEnd"),
+        datetime: true,
+    },
+    { key: "start", title: t("CompetitionsView.headers.start"), datetime: true },
+    { key: "end", title: t("CompetitionsView.headers.end"), datetime: true },
+]);
+
+function openImport(): void {
+    importDialog.value?.open();
+}
+
+async function loadImportItems(sourceEventId: number): Promise<ImportSourceItem[]> {
+    const response = await api.adminEventKompomaattiCompetitionsList({
+        path: { event_pk: sourceEventId },
+        query: { limit: 500, ordering: "start" },
+    });
+    return response.data!.results;
+}
+
+async function importItems(
+    sourceEventId: number,
+    ids: number[],
+    timeOffsetHours: number
+): Promise<number> {
+    const response = await api.adminEventKompomaattiCompetitionsImportCreate({
+        path: { event_pk: eventId.value },
+        body: { source_event: sourceEventId, ids, time_offset_hours: timeOffsetHours },
+    });
+    return response.data!.length;
+}
+
+function onImported(count: number): void {
+    toast.success(t("CompetitionsView.importSuccess", { count }));
+    flushData();
 }
 </script>

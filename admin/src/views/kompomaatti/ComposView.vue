@@ -79,6 +79,7 @@
                             size="small"
                             color="purple"
                             :title="t('ComposView.liveVoting')"
+                            :aria-label="t('ComposView.liveVoting')"
                             @click="openLiveVoting(item.id)"
                         >
                             <FontAwesomeIcon :icon="faBolt" />

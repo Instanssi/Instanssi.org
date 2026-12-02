@@ -5,6 +5,7 @@
             role="button"
             tabindex="0"
             :title="t('General.clickToPreview')"
+            :aria-label="t('General.clickToPreview')"
             @click="showPreview = true"
             @keydown.enter="showPreview = true"
             @keydown.space.prevent="showPreview = true"

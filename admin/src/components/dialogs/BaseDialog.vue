@@ -7,7 +7,13 @@
                         {{ title }}
                     </div>
                     <div class="justify-end">
-                        <v-btn density="compact" variant="text" @click="setResult(false)">
+                        <v-btn
+                            density="compact"
+                            variant="text"
+                            :title="t('General.close')"
+                            :aria-label="t('General.close')"
+                            @click="setResult(false)"
+                        >
                             <FontAwesomeIcon :icon="faXmark" />
                         </v-btn>
                     </div>
@@ -23,11 +29,13 @@
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { type Ref, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 
 interface Props {
     width?: number;
     title: string;
 }
+const { t } = useI18n();
 const emit = defineEmits<{
     open: [];
     close: [];

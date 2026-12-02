@@ -64,6 +64,17 @@ function mountComponent(props: { eventId: string; id?: string }) {
     });
 }
 
+/** Type into the participant name field, which the backend requires. */
+async function fillParticipantName(
+    wrapper: ReturnType<typeof mountComponent>,
+    value = "Team Alpha"
+) {
+    const nameField = wrapper
+        .findAllComponents({ name: "VTextField" })
+        .find((tf) => tf.text().toLowerCase().includes("participant"));
+    await nameField!.find("input").setValue(value);
+}
+
 describe("CompetitionParticipationEditView", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -155,6 +166,7 @@ describe("CompetitionParticipationEditView", () => {
 
             const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
             await autocomplete.setValue(1);
+            await fillParticipantName(wrapper);
 
             // Toggle disqualified
             const dqToggle = wrapper.find('[data-testid="dq-toggle"]');
@@ -316,6 +328,7 @@ describe("CompetitionParticipationEditView", () => {
 
             const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
             await autocomplete.setValue(1);
+            await fillParticipantName(wrapper);
 
             await flushPromises();
             await submitForm(wrapper);
@@ -342,6 +355,7 @@ describe("CompetitionParticipationEditView", () => {
 
             const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
             await autocomplete.setValue(1);
+            await fillParticipantName(wrapper);
 
             await flushPromises();
             await submitForm(wrapper);
@@ -362,6 +376,7 @@ describe("CompetitionParticipationEditView", () => {
 
             const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
             await autocomplete.setValue(1);
+            await fillParticipantName(wrapper);
 
             await flushPromises();
             await submitForm(wrapper);
@@ -406,6 +421,7 @@ describe("CompetitionParticipationEditView", () => {
 
             const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
             await autocomplete.setValue(1);
+            await fillParticipantName(wrapper);
 
             // Don't fill score
 
@@ -415,23 +431,40 @@ describe("CompetitionParticipationEditView", () => {
             expect(api.adminEventKompomaattiCompetitionParticipationsCreate).toHaveBeenCalled();
         });
 
-        it("allows empty participant name", async () => {
+        it.each(["", "   "])("does not submit when participant name is %j", async (name) => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
 
-            const select = wrapper.findComponent({ name: "VSelect" });
-            await select.setValue(1);
-
-            const autocomplete = wrapper.findComponent({ name: "VAutocomplete" });
-            await autocomplete.setValue(1);
-
-            // Don't fill participant name
+            await wrapper.findComponent({ name: "VSelect" }).setValue(1);
+            await wrapper.findComponent({ name: "VAutocomplete" }).setValue(1);
+            await fillParticipantName(wrapper, name);
 
             await flushPromises();
             await submitForm(wrapper);
 
-            expect(api.adminEventKompomaattiCompetitionParticipationsCreate).toHaveBeenCalled();
+            expect(api.adminEventKompomaattiCompetitionParticipationsCreate).not.toHaveBeenCalled();
         });
+
+        it.each([
+            { length: 32, submitted: true },
+            { length: 33, submitted: false },
+        ])(
+            "participant name of $length characters: submitted=$submitted",
+            async ({ length, submitted }) => {
+                const wrapper = mountComponent({ eventId: "1" });
+                await flushPromises();
+
+                await wrapper.findComponent({ name: "VSelect" }).setValue(1);
+                await wrapper.findComponent({ name: "VAutocomplete" }).setValue(1);
+                await fillParticipantName(wrapper, "x".repeat(length));
+
+                await flushPromises();
+                await submitForm(wrapper);
+
+                const create = api.adminEventKompomaattiCompetitionParticipationsCreate;
+                expect(vi.mocked(create).mock.calls.length > 0).toBe(submitted);
+            }
+        );
     });
 
     describe("navigation", () => {

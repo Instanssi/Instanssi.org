@@ -24,14 +24,14 @@ const router = createRouter({
                 requireAuth: true,
             },
             component: {
-                async beforeRouteEnter(to, from, next) {
+                async beforeRouteEnter() {
                     // We don't really need a component here -- just do logout to backend and then redirect.
                     try {
                         await authService.logout();
                     } catch (e) {
                         console.error("Logout failed:", e);
                     }
-                    next({ name: "login" });
+                    return { name: "login" };
                 },
             },
         },
@@ -564,7 +564,7 @@ const router = createRouter({
                 requireAuth: true,
             },
             component: {
-                async beforeRouteEnter(to, from, next) {
+                async beforeRouteEnter() {
                     // This is the root page. If we end up here, then event has not been selected. Pick one and redirect.
                     // If there are no events created at all, then redirect to events page so that user can create one.
                     try {
@@ -573,38 +573,35 @@ const router = createRouter({
                         if (isHttpError(e, HttpStatus.FORBIDDEN)) {
                             console.error("Permission denied, logging out");
                             await authService.logout();
-                            next({ name: "login" });
-                            return;
+                            return { name: "login" };
                         }
                         console.error("Failed to refresh events:", e);
                     }
                     const event = getLatestEvent();
                     if (event) {
-                        next({ name: "dashboard", params: { eventId: event.id } });
-                    } else {
-                        next({ name: "events" });
+                        return { name: "dashboard", params: { eventId: event.id } };
                     }
+                    return { name: "events" };
                 },
             },
         },
     ],
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
     const requireAuth = (to.meta?.requireAuth ?? false) as boolean;
     const viewPerm = to.meta?.requireViewPermission as PermissionTarget | undefined;
     if (requireAuth && !authService.isLoggedIn()) {
         console.debug("Not logged in, redirecting to login page.");
-        next({ name: "login" });
+        return { name: "login" };
     } else if (viewPerm && !authService.canView(viewPerm)) {
         console.debug("No permissions to view, redirecting to index page.");
-        next({ name: "index" });
+        return { name: "index" };
     } else if (to.name === "login" && authService.isLoggedIn()) {
         console.debug("Already logged in, redirecting to index page.");
-        next({ name: "index" });
-    } else {
-        next();
+        return { name: "index" };
     }
+    return true;
 });
 
 export default router;

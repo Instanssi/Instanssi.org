@@ -9,6 +9,7 @@
             size="small"
             color="blue"
             :title="t('General.view')"
+            :aria-label="t('General.view')"
             @click="emit('view')"
         >
             <FontAwesomeIcon :icon="faEye" />
@@ -22,6 +23,7 @@
             size="small"
             color="red"
             :title="t('General.delete')"
+            :aria-label="t('General.delete')"
             @click="emit('delete')"
         >
             <FontAwesomeIcon :icon="faXmark" />
@@ -35,6 +37,7 @@
             color="green"
             size="small"
             :title="t('General.edit')"
+            :aria-label="t('General.edit')"
             @click="emit('edit')"
         >
             <FontAwesomeIcon :icon="faPenToSquare" />
@@ -47,6 +50,7 @@
                 variant="text"
                 size="small"
                 :title="t('AuditLogTable.title')"
+                :aria-label="t('AuditLogTable.title')"
                 @click="auditLogDialogVisible = true"
             >
                 <FontAwesomeIcon :icon="faClockRotateLeft" />

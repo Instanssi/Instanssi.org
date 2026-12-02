@@ -27,7 +27,7 @@
                             v-model="description.value.value"
                             :error-messages="description.errorMessage.value"
                             variant="outlined"
-                            :label="t('General.description')"
+                            :label="t('General.description') + ' *'"
                             rows="4"
                         />
 
@@ -158,8 +158,8 @@ function isValidYoutubeInput(value: string): boolean {
 // Form validation
 const validationSchema = yupObject({
     category: yupNumber().required().min(1),
-    name: yupString().required().min(1).max(64),
-    description: yupString(),
+    name: yupString().trim().required().max(64),
+    description: yupString().trim().required(),
     youtubeUrl: yupString()
         .required()
         .test("youtube-url", "Invalid YouTube URL or video ID", (value) =>

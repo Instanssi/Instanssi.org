@@ -6,6 +6,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.home')"
+            :aria-label="t('SocialLinksCell.home')"
         >
             <FontAwesomeIcon :icon="faHouse" />
         </a>
@@ -15,6 +16,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.twitter')"
+            :aria-label="t('SocialLinksCell.twitter')"
         >
             <FontAwesomeIcon :icon="faXTwitter" />
         </a>
@@ -24,6 +26,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.github')"
+            :aria-label="t('SocialLinksCell.github')"
         >
             <FontAwesomeIcon :icon="faGithub" />
         </a>
@@ -33,6 +36,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.facebook')"
+            :aria-label="t('SocialLinksCell.facebook')"
         >
             <FontAwesomeIcon :icon="faFacebook" />
         </a>
@@ -42,6 +46,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.linkedin')"
+            :aria-label="t('SocialLinksCell.linkedin')"
         >
             <FontAwesomeIcon :icon="faLinkedin" />
         </a>
@@ -51,6 +56,7 @@
             target="_blank"
             class="social-link"
             :title="t('SocialLinksCell.wikipedia')"
+            :aria-label="t('SocialLinksCell.wikipedia')"
         >
             <FontAwesomeIcon :icon="faWikipediaW" />
         </a>

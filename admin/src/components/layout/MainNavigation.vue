@@ -1,7 +1,11 @@
 <template>
     <!-- Top Bar -->
     <v-app-bar color="grey-darken-4" density="compact">
-        <v-app-bar-nav-icon v-if="mobile" @click="drawer = !drawer" />
+        <v-app-bar-nav-icon
+            v-if="mobile"
+            :aria-label="t('MainNavigation.toggleMenu')"
+            @click="drawer = !drawer"
+        />
         <v-app-bar-title v-if="mobile">{{ t("MainNavigation.title") }}</v-app-bar-title>
         <template v-if="!mobile">
             <v-btn
@@ -50,6 +54,8 @@
                         variant="plain"
                         density="compact"
                         class="event-btn"
+                        :title="t('MainNavigation.manageEvents')"
+                        :aria-label="t('MainNavigation.manageEvents')"
                         @click="routeToEvents"
                     >
                         <FontAwesomeIcon :icon="faPenToSquare" class="ma-0 pa-0" />

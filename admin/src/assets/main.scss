@@ -9,6 +9,12 @@ body {
     font-family: "Open Sans", sans-serif;
 }
 
+// Font Awesome 7 renders icons at a fixed 1.25em width by default. Keep the natural
+// per-icon width that Font Awesome 6 used, so spacing next to text stays as it was.
+:root {
+    --fa-width: auto;
+}
+
 pre {
     font-family: "Fira Mono", monospace;
 }

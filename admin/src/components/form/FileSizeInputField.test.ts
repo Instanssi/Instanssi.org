@@ -1,4 +1,5 @@
 import { mount } from "@vue/test-utils";
+import { defineComponent, h, ref } from "vue";
 import { describe, expect, it } from "vitest";
 
 import { vuetify } from "@/test/helpers/component-stubs";
@@ -155,6 +156,30 @@ describe("FileSizeInputField", () => {
             await wrapper.setProps({ modelValue: 1024 * 1024 * 1024 * 2 });
 
             expect(select.props("modelValue")).toBe("GB");
+        });
+    });
+
+    describe("keeping the unit while the user types", () => {
+        it("keeps GB when the field is cleared and a value below 1 GB is typed", async () => {
+            const model = ref<number | null>(1024 * 1024 * 1024);
+            const Parent = defineComponent({
+                setup: () => () =>
+                    h(FileSizeInputField, {
+                        modelValue: model.value,
+                        label: "Size",
+                        "onUpdate:modelValue": (v: number | null) => (model.value = v),
+                    }),
+            });
+            const wrapper = mount(Parent, { global: { plugins: [vuetify] } });
+            const input = wrapper.find("input");
+
+            for (const typed of ["", "0", "0.5"]) {
+                input.element.value = typed;
+                await input.trigger("input");
+            }
+
+            expect(wrapper.findComponent({ name: "VSelect" }).props("modelValue")).toBe("GB");
+            expect(model.value).toBe(512 * 1024 * 1024);
         });
     });
 });

@@ -73,21 +73,21 @@
                                 <FileSizeInputField
                                     v-model="entrySizelimit.value.value"
                                     :error-message="entrySizelimit.errorMessage.value"
-                                    :label="t('CompoEditView.labels.entrySizelimit')"
+                                    :label="t('CompoEditView.labels.entrySizelimit') + ' *'"
                                 />
                             </v-col>
                             <v-col cols="12" md="4">
                                 <FileSizeInputField
                                     v-model="sourceSizelimit.value.value"
                                     :error-message="sourceSizelimit.errorMessage.value"
-                                    :label="t('CompoEditView.labels.sourceSizelimit')"
+                                    :label="t('CompoEditView.labels.sourceSizelimit') + ' *'"
                                 />
                             </v-col>
                             <v-col cols="12" md="4">
                                 <FileSizeInputField
                                     v-model="imageSizelimit.value.value"
                                     :error-message="imageSizelimit.errorMessage.value"
-                                    :label="t('CompoEditView.labels.imageSizelimit')"
+                                    :label="t('CompoEditView.labels.imageSizelimit') + ' *'"
                                 />
                             </v-col>
                         </v-row>
@@ -97,7 +97,7 @@
                                     v-model="formats.value.value"
                                     :suggestions="commonEntryFormats"
                                     :error-message="formats.errorMessage.value"
-                                    :label="t('CompoEditView.labels.formats')"
+                                    :label="t('CompoEditView.labels.formats') + ' *'"
                                 />
                             </v-col>
                             <v-col cols="12" md="4">
@@ -105,7 +105,7 @@
                                     v-model="sourceFormats.value.value"
                                     :suggestions="commonSourceFormats"
                                     :error-message="sourceFormats.errorMessage.value"
-                                    :label="t('CompoEditView.labels.sourceFormats')"
+                                    :label="t('CompoEditView.labels.sourceFormats') + ' *'"
                                 />
                             </v-col>
                             <v-col cols="12" md="4">
@@ -113,7 +113,7 @@
                                     v-model="imageFormats.value.value"
                                     :suggestions="commonImageFormats"
                                     :error-message="imageFormats.errorMessage.value"
-                                    :label="t('CompoEditView.labels.imageFormats')"
+                                    :label="t('CompoEditView.labels.imageFormats') + ' *'"
                                 />
                             </v-col>
                         </v-row>
@@ -356,20 +356,49 @@ const commonEntryFormats = ["zip", "7z", "rar", "tar.gz", "exe", "com", "prg", "
 const commonSourceFormats = ["zip", "7z", "rar", "tar.gz"];
 const commonImageFormats = ["png", "jpg", "jpeg", "gif", "webp", "bmp"];
 
+/**
+ * Starting values for a new compo. The backend requires all of these, so the form starts
+ * from the same defaults the Compo model uses instead of leaving them empty.
+ */
+const NEW_COMPO_DEFAULTS = {
+    entrySizelimit: 128 * 1024 * 1024,
+    sourceSizelimit: 128 * 1024 * 1024,
+    imageSizelimit: 6 * 1024 * 1024,
+    formats: "zip|7z|gz|bz2",
+    sourceFormats: "zip|7z|gz|bz2",
+    imageFormats: "png|jpg",
+};
+
 // Form validation
+/** Largest value the backend's integer size limit columns hold */
+const MAX_SIZELIMIT = 2147483647;
+
+/** The rich-text editor emits "<p></p>" when cleared, so look for visible content. */
+function hasRichTextContent(html: string | undefined): boolean {
+    if (!html) return false;
+    const body = new DOMParser().parseFromString(html, "text/html").body;
+    return (
+        (body.textContent ?? "").trim() !== "" || body.querySelector("img, iframe, video") !== null
+    );
+}
+
+const sizelimit = () => yupNumber().nullable().required().integer().min(1).max(MAX_SIZELIMIT);
+
 const validationSchema = yupObject({
-    name: yupString().required().min(1).max(32),
-    description: yupString(),
+    name: yupString().trim().required().max(32),
+    description: yupString()
+        .required()
+        .test("required", "${path} is a required field", hasRichTextContent),
     addingEnd: yupString().required(),
     editingEnd: yupString().required(),
     compoStart: yupString().required(),
     votingEnd: yupString().required(),
-    entrySizelimit: yupNumber().nullable(),
-    sourceSizelimit: yupNumber().nullable(),
-    imageSizelimit: yupNumber().nullable(),
-    formats: yupString(),
-    sourceFormats: yupString(),
-    imageFormats: yupString(),
+    entrySizelimit: sizelimit(),
+    sourceSizelimit: sizelimit(),
+    imageSizelimit: sizelimit(),
+    formats: yupString().required().max(128),
+    sourceFormats: yupString().required().max(128),
+    imageFormats: yupString().required().max(128),
     active: yupBoolean(),
     showVotingResults: yupBoolean(),
     entryViewType: yupNumber(),
@@ -387,12 +416,12 @@ const { handleSubmit, setValues, setErrors, meta } = useForm({
         editingEnd: "",
         compoStart: "",
         votingEnd: "",
-        entrySizelimit: null as number | null,
-        sourceSizelimit: null as number | null,
-        imageSizelimit: null as number | null,
-        formats: "",
-        sourceFormats: "",
-        imageFormats: "",
+        entrySizelimit: NEW_COMPO_DEFAULTS.entrySizelimit as number | null,
+        sourceSizelimit: NEW_COMPO_DEFAULTS.sourceSizelimit as number | null,
+        imageSizelimit: NEW_COMPO_DEFAULTS.imageSizelimit as number | null,
+        formats: NEW_COMPO_DEFAULTS.formats,
+        sourceFormats: NEW_COMPO_DEFAULTS.sourceFormats,
+        imageFormats: NEW_COMPO_DEFAULTS.imageFormats,
         active: true,
         showVotingResults: false,
         entryViewType: 0,

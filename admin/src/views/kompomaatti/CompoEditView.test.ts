@@ -8,6 +8,7 @@ import { useRoute, useRouter } from "vue-router";
 import * as api from "@instanssi/api";
 import {
     createMockApiError,
+    expectApiCalledWithBody,
     expectApiCalledWithPath,
     submitForm,
 } from "@/test/helpers/form-test-utils";
@@ -65,6 +66,19 @@ function mountComponent(props: { eventId: string; id?: string }) {
     });
 }
 
+/** Fill the name, description and four schedule fields, which have no defaults. */
+async function fillRequiredFields(wrapper: ReturnType<typeof mountComponent>) {
+    const textInputs = wrapper.findAll('input[type="text"]');
+    await textInputs[0]!.setValue("Demo Compo");
+    await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
+
+    const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
+    await datetimeInputs[0]!.setValue("2024-03-15T12:00");
+    await datetimeInputs[1]!.setValue("2024-03-15T18:00");
+    await datetimeInputs[2]!.setValue("2024-03-16T10:00");
+    await datetimeInputs[3]!.setValue("2024-03-16T20:00");
+}
+
 describe("CompoEditView", () => {
     beforeEach(() => {
         vi.clearAllMocks();
@@ -108,6 +122,7 @@ describe("CompoEditView", () => {
             // Fill required fields
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -147,6 +162,7 @@ describe("CompoEditView", () => {
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -173,6 +189,7 @@ describe("CompoEditView", () => {
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -266,16 +283,17 @@ describe("CompoEditView", () => {
                 data: {
                     id: 5,
                     name: "Existing Compo",
-                    description: "",
+                    description: "<p>Rules</p>",
                     adding_end: "2024-03-15T12:00:00Z",
                     editing_end: "2024-03-15T18:00:00Z",
                     compo_start: "2024-03-16T10:00:00Z",
                     voting_end: "2024-03-16T20:00:00Z",
-                    entry_sizelimit: null,
-                    source_sizelimit: null,
-                    formats: "",
-                    source_formats: "",
-                    image_formats: "",
+                    entry_sizelimit: 134217728,
+                    source_sizelimit: 134217728,
+                    imagefile_sizelimit: 6291456,
+                    formats: "zip|7z",
+                    source_formats: "zip",
+                    image_formats: "png|jpg",
                     active: true,
                     show_voting_results: false,
                     entry_view_type: 0,
@@ -321,6 +339,7 @@ describe("CompoEditView", () => {
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("a");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -346,6 +365,7 @@ describe("CompoEditView", () => {
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -397,7 +417,7 @@ describe("CompoEditView", () => {
         });
     });
 
-    describe("optional fields", () => {
+    describe("description", () => {
         it("submits with description when filled", async () => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
@@ -424,14 +444,14 @@ describe("CompoEditView", () => {
             expect(callBody?.description).toBe("<p>Compo description</p>");
         });
 
-        it("submits with empty description", async () => {
+        it("does not submit when description is missing", async () => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
 
-            // Don't set description
+            // Don't set description; the backend rejects a blank one
 
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
             await datetimeInputs[0]!.setValue("2024-03-15T12:00");
@@ -442,10 +462,26 @@ describe("CompoEditView", () => {
             await flushPromises();
             await submitForm(wrapper);
 
-            expect(api.adminEventKompomaattiComposCreate).toHaveBeenCalled();
-            const callBody = vi.mocked(api.adminEventKompomaattiComposCreate).mock.calls[0]?.[0]
-                ?.body;
-            expect(callBody?.description).toBe("");
+            expect(api.adminEventKompomaattiComposCreate).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            { html: "<p></p>", submitted: false },
+            { html: "<p> </p><p></p>", submitted: false },
+            { html: '<p><img src="/media/rules.png"></p>', submitted: true },
+        ])("description $html: submitted=$submitted", async ({ html, submitted }) => {
+            const wrapper = mountComponent({ eventId: "1" });
+            await flushPromises();
+            await fillRequiredFields(wrapper);
+
+            // A cleared rich-text editor emits an empty paragraph, not an empty string
+            await wrapper.find('[data-testid="tiptap"]').setValue(html);
+
+            await flushPromises();
+            await submitForm(wrapper);
+
+            const create = api.adminEventKompomaattiComposCreate;
+            expect(vi.mocked(create).mock.calls.length > 0).toBe(submitted);
         });
     });
 
@@ -472,6 +508,7 @@ describe("CompoEditView", () => {
 
             const textInputs = wrapper.findAll('input[type="text"]');
             await textInputs[0]!.setValue("Demo Compo");
+            await wrapper.find('[data-testid="tiptap"]').setValue("<p>Rules</p>");
 
             // Only fill 3 of 4 datetime fields
             const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
@@ -484,46 +521,95 @@ describe("CompoEditView", () => {
             expect(api.adminEventKompomaattiComposCreate).not.toHaveBeenCalled();
         });
 
-        it("allows null size limits", async () => {
+        it("starts a new compo from the backend defaults for size limits and formats", async () => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
+            await fillRequiredFields(wrapper);
 
-            const textInputs = wrapper.findAll('input[type="text"]');
-            await textInputs[0]!.setValue("Demo Compo");
-
-            const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
-            await datetimeInputs[0]!.setValue("2024-03-15T12:00");
-            await datetimeInputs[1]!.setValue("2024-03-15T18:00");
-            await datetimeInputs[2]!.setValue("2024-03-16T10:00");
-            await datetimeInputs[3]!.setValue("2024-03-16T20:00");
-
-            // Don't fill size limits
+            // Don't touch size limits or formats
 
             await flushPromises();
             await submitForm(wrapper);
 
-            expect(api.adminEventKompomaattiComposCreate).toHaveBeenCalled();
+            expectApiCalledWithBody(vi.mocked(api.adminEventKompomaattiComposCreate), {
+                entry_sizelimit: 134217728,
+                source_sizelimit: 134217728,
+                imagefile_sizelimit: 6291456,
+                formats: "zip|7z|gz|bz2",
+                source_formats: "zip|7z|gz|bz2",
+                image_formats: "png|jpg",
+            });
         });
 
-        it("allows empty format strings", async () => {
+        it.each([0, 1, 2])("does not submit when size limit %i is cleared", async (index) => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
+            await fillRequiredFields(wrapper);
 
-            const textInputs = wrapper.findAll('input[type="text"]');
-            await textInputs[0]!.setValue("Demo Compo");
-
-            const datetimeInputs = wrapper.findAll('input[type="datetime-local"]');
-            await datetimeInputs[0]!.setValue("2024-03-15T12:00");
-            await datetimeInputs[1]!.setValue("2024-03-15T18:00");
-            await datetimeInputs[2]!.setValue("2024-03-16T10:00");
-            await datetimeInputs[3]!.setValue("2024-03-16T20:00");
-
-            // Don't fill formats
+            const sizeFields = wrapper.findAllComponents({ name: "FileSizeInputField" });
+            await sizeFields[index]!.find('input[type="number"]').setValue("");
 
             await flushPromises();
             await submitForm(wrapper);
 
-            expect(api.adminEventKompomaattiComposCreate).toHaveBeenCalled();
+            expect(api.adminEventKompomaattiComposCreate).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            { megabytes: "-5", submitted: false },
+            { megabytes: "0", submitted: false },
+            { megabytes: "2047", submitted: true },
+            // 2 GB does not fit in the backend's integer column
+            { megabytes: "2048", submitted: false },
+        ])(
+            "size limit of $megabytes MB: submitted=$submitted",
+            async ({ megabytes, submitted }) => {
+                const wrapper = mountComponent({ eventId: "1" });
+                await flushPromises();
+                await fillRequiredFields(wrapper);
+
+                const sizeFields = wrapper.findAllComponents({ name: "FileSizeInputField" });
+                await sizeFields[0]!.find('input[type="number"]').setValue(megabytes);
+
+                await flushPromises();
+                await submitForm(wrapper);
+
+                const create = api.adminEventKompomaattiComposCreate;
+                expect(vi.mocked(create).mock.calls.length > 0).toBe(submitted);
+            }
+        );
+
+        it.each([0, 1, 2])(
+            "does not submit when format list %i is longer than 128 characters",
+            async (index) => {
+                const wrapper = mountComponent({ eventId: "1" });
+                await flushPromises();
+                await fillRequiredFields(wrapper);
+
+                // 40 extensions joined with "|" come to well over 128 characters
+                const formats = Array.from({ length: 40 }, (_, i) => `ext${i}`);
+                const comboboxes = wrapper.findAllComponents({ name: "VCombobox" });
+                await comboboxes[index]!.setValue(formats);
+
+                await flushPromises();
+                await submitForm(wrapper);
+
+                expect(api.adminEventKompomaattiComposCreate).not.toHaveBeenCalled();
+            }
+        );
+
+        it.each([0, 1, 2])("does not submit when format list %i is emptied", async (index) => {
+            const wrapper = mountComponent({ eventId: "1" });
+            await flushPromises();
+            await fillRequiredFields(wrapper);
+
+            const comboboxes = wrapper.findAllComponents({ name: "VCombobox" });
+            await comboboxes[index]!.setValue([]);
+
+            await flushPromises();
+            await submitForm(wrapper);
+
+            expect(api.adminEventKompomaattiComposCreate).not.toHaveBeenCalled();
         });
     });
 

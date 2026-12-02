@@ -51,10 +51,15 @@ function bytesToUnit(bytes: number | null, unit: SizeUnit): number | null {
     return Math.round((bytes / sizeMultipliers[unit]) * 100) / 100;
 }
 
-/** Convert display value to bytes based on unit */
-function unitToBytes(value: number | null, unit: SizeUnit): number | null {
-    if (value === null || value === undefined) return null;
-    return Math.round(value * sizeMultipliers[unit]);
+/**
+ * Convert display value to bytes based on unit.
+ *
+ * An emptied number input reports an empty string, which must stay "no value" and not
+ * become a limit of zero bytes.
+ */
+function unitToBytes(value: number | string | null, unit: SizeUnit): number | null {
+    if (value === null || value === undefined || value === "") return null;
+    return Math.round(Number(value) * sizeMultipliers[unit]);
 }
 
 /** Determine best unit for a byte value */

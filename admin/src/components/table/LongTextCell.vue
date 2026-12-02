@@ -6,6 +6,7 @@
             density="compact"
             size="small"
             :title="t('LongTextCell.clickToView')"
+            :aria-label="t('LongTextCell.clickToView')"
             @click="showDialog = true"
         >
             <FontAwesomeIcon :icon="faFileLines" />

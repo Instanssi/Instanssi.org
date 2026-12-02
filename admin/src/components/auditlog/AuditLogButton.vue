@@ -18,6 +18,7 @@
             :variant="buttonVariant"
             :size="size"
             :title="t('AuditLogTable.title')"
+            :aria-label="t('AuditLogTable.title')"
             @click="dialogVisible = true"
         >
             <FontAwesomeIcon :icon="faClockRotateLeft" />

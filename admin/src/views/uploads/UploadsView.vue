@@ -54,6 +54,7 @@
                             variant="text"
                             size="small"
                             :title="t('UploadsView.headers.file')"
+                            :aria-label="t('UploadsView.headers.file')"
                             @click="copyUrl(item.file)"
                         >
                             <FontAwesomeIcon :icon="faCopy" />

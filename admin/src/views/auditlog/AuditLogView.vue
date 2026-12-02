@@ -56,6 +56,21 @@
                             {{ item.object_repr }}
                         </span>
                     </template>
+                    <template #item.data-table-expand="{ internalItem, isExpanded, toggleExpand }">
+                        <v-btn
+                            icon
+                            variant="text"
+                            size="small"
+                            :title="expandLabel(isExpanded(internalItem))"
+                            :aria-label="expandLabel(isExpanded(internalItem))"
+                            :aria-expanded="isExpanded(internalItem)"
+                            @click="toggleExpand(internalItem)"
+                        >
+                            <FontAwesomeIcon
+                                :icon="isExpanded(internalItem) ? faChevronUp : faChevronDown"
+                            />
+                        </v-btn>
+                    </template>
                     <template #expanded-row="{ columns, item }">
                         <tr>
                             <td :colspan="columns.length" class="pa-4 bg-grey-lighten-4">
@@ -70,6 +85,8 @@
 </template>
 
 <script setup lang="ts">
+import { faChevronDown, faChevronUp } from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { debounce } from "lodash-es";
 import { type Ref, computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -132,6 +149,10 @@ const tableState = useTableState({
 const totalItems = ref(0);
 const entries: Ref<LogEntry[]> = ref([]);
 const expanded: Ref<string[]> = ref([]);
+
+function expandLabel(isOpen: boolean): string {
+    return t(isOpen ? "AuditLogView.collapseRow" : "AuditLogView.expandRow");
+}
 const lastLoadOptions: Ref<LoadOptions | null> = ref(null);
 
 const selectedModel = computed({

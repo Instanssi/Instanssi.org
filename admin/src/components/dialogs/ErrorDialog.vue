@@ -6,7 +6,13 @@
                 {{ title }}
             </div>
             <div class="justify-end">
-                <v-btn density="compact" variant="text" @click="close">
+                <v-btn
+                    density="compact"
+                    variant="text"
+                    :title="t('General.close')"
+                    :aria-label="t('General.close')"
+                    @click="close"
+                >
                     <FontAwesomeIcon :icon="faXmark" />
                 </v-btn>
             </div>

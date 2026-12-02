@@ -22,6 +22,7 @@
                 role="button"
                 tabindex="0"
                 :title="t('General.clickToPreview')"
+                :aria-label="t('General.clickToPreview')"
                 @click.stop="showImagePreview = true"
                 @keydown.enter="showImagePreview = true"
                 @keydown.space.prevent="showImagePreview = true"
@@ -36,6 +37,7 @@
                 variant="text"
                 size="x-small"
                 :title="t('General.clickToPreview')"
+                :aria-label="t('General.clickToPreview')"
                 @click.stop="showVideoPreview = true"
             >
                 <FontAwesomeIcon :icon="faCirclePlay" size="lg" />
@@ -48,6 +50,7 @@
                 variant="text"
                 size="x-small"
                 :title="t('General.clickToPreview')"
+                :aria-label="t('General.clickToPreview')"
                 @click.stop="showAudioPreview = true"
             >
                 <FontAwesomeIcon :icon="faVolumeHigh" size="lg" />
@@ -62,6 +65,7 @@
                 :href="previewUrl"
                 target="_blank"
                 :title="t('General.downloadFile')"
+                :aria-label="t('General.downloadFile')"
                 @click.stop
             >
                 <FontAwesomeIcon :icon="faDownload" size="lg" />

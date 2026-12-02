@@ -48,6 +48,8 @@
                             variant="text"
                             color="error"
                             size="small"
+                            :title="t('General.delete')"
+                            :aria-label="t('General.delete')"
                             @click="deleteToken(item)"
                         >
                             <FontAwesomeIcon :icon="faTrash" />

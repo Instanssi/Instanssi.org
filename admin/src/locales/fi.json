@@ -19,6 +19,7 @@
     "General": {
       "ok": "OK",
       "cancel": "Peruuta",
+      "close": "Sulje",
       "search": "Haku",
       "save": "Tallenna",
       "edit": "Muokkaa",
@@ -131,6 +132,9 @@
     "MainNavigation": {
       "title": "Instanssi",
       "event": "Tapahtuma",
+      "manageEvents": "Hallitse tapahtumia",
+      "siteLinks": "Sivuston linkit",
+      "toggleMenu": "Avaa tai sulje valikko",
       "publicEvents": "Julkiset",
       "hiddenEvents": "Piilotetut",
       "confirmEventChange": "Haluatko varmasti vaihtaa tapahtumaa? Sinut ohjataan uuden tapahtuman kojelaudalle ja tallentamattomat muutokset menetetään.",
@@ -1186,6 +1190,8 @@
     },
     "AuditLogView": {
       "title": "Muutosloki",
+      "expandRow": "Näytä tiedot",
+      "collapseRow": "Piilota tiedot",
       "noEntriesFound": "Lokimerkintöjä ei löytynyt.",
       "loadingEntries": "Ladataan muutoslokia ...",
       "loadFailure": "Muutoslokin lataus epäonnistui; yritä myöhemmin uudelleen.",

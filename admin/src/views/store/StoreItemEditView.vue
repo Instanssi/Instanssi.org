@@ -173,6 +173,8 @@
                                                     variant="text"
                                                     color="red"
                                                     size="small"
+                                                    :title="t('General.delete')"
+                                                    :aria-label="t('General.delete')"
                                                     @click="deleteVariant(variant)"
                                                 >
                                                     <FontAwesomeIcon :icon="faXmark" />

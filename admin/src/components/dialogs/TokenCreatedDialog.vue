@@ -23,6 +23,7 @@
                     variant="text"
                     size="small"
                     :title="t('TokenCreatedDialog.copyToClipboard')"
+                    :aria-label="t('TokenCreatedDialog.copyToClipboard')"
                     @click="copyToClipboard"
                 >
                     <FontAwesomeIcon :icon="faCopy" />

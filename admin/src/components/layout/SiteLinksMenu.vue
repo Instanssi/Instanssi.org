@@ -1,7 +1,13 @@
 <template>
     <v-menu>
         <template #activator="{ props: activatorProps }">
-            <v-btn v-bind="activatorProps" variant="text" icon>
+            <v-btn
+                v-bind="activatorProps"
+                variant="text"
+                icon
+                :title="t('MainNavigation.siteLinks')"
+                :aria-label="t('MainNavigation.siteLinks')"
+            >
                 <FontAwesomeIcon :icon="faGlobe" />
             </v-btn>
         </template>

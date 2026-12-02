@@ -19,6 +19,7 @@
     "General": {
       "ok": "OK",
       "cancel": "Cancel",
+      "close": "Close",
       "search": "Search",
       "save": "Save",
       "edit": "Edit",
@@ -131,6 +132,9 @@
     "MainNavigation": {
       "title": "Instanssi",
       "event": "Event",
+      "manageEvents": "Manage events",
+      "siteLinks": "Site links",
+      "toggleMenu": "Toggle navigation menu",
       "publicEvents": "Public",
       "hiddenEvents": "Hidden",
       "confirmEventChange": "Are you sure you want to change the event? You will be redirected to the new event's dashboard and any unsaved changes will be lost.",
@@ -1186,6 +1190,8 @@
     },
     "AuditLogView": {
       "title": "Audit Log",
+      "expandRow": "Show details",
+      "collapseRow": "Hide details",
       "noEntriesFound": "No audit log entries found.",
       "loadingEntries": "Loading audit log ...",
       "loadFailure": "Failed to load audit log; try again later.",

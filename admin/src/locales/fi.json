@@ -1106,7 +1106,11 @@
       "allStatuses": "Kaikki tilat",
       "allTypes": "Kaikki tyypit",
       "activeOnly": "Vain aktiiviset",
-      "inactiveOnly": "Vain piilotetut"
+      "inactiveOnly": "Vain piilotetut",
+      "importFromEvent": "Tuo tapahtumasta",
+      "importTitle": "Tuo ohjelmanumeroita toisesta tapahtumasta",
+      "importNote": "Ohjelmanumerot kopioidaan kuvineen. Kopioidut ohjelmanumerot eivät ole aktiivisia.",
+      "importSuccess": "Ohjelmanumeroita tuotu: {count}"
     },
     "ProgramEventEditView": {
       "newTitle": "Uusi ohjelmanumero",

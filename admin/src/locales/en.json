@@ -1106,7 +1106,11 @@
       "allStatuses": "All statuses",
       "allTypes": "All types",
       "activeOnly": "Active only",
-      "inactiveOnly": "Inactive only"
+      "inactiveOnly": "Inactive only",
+      "importFromEvent": "Import from event",
+      "importTitle": "Import program events from another event",
+      "importNote": "Program events are copied with their images. Copied program events are inactive.",
+      "importSuccess": "Program events imported: {count}"
     },
     "ProgramEventEditView": {
       "newTitle": "New Program Event",

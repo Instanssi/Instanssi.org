@@ -2663,6 +2663,39 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v2/admin/event/{event_pk}/program/events/import/:
+    post:
+      operationId: admin_event_program_events_import_create
+      description: Copies the selected program events of the source event into this
+        event, together with their images. Start and end times are moved by time_offset_hours,
+        and copied program events are inactive. Superusers only.
+      summary: Import program events from another event
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventImportRequest'
+        required: true
+      security:
+      - knoxApiToken: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProgramEvent'
+          description: ''
   /api/v2/admin/event/{event_pk}/store/item_variants/:
     get:
       operationId: admin_event_store_item_variants_list

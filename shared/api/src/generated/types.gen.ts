@@ -6094,6 +6094,22 @@ export type AdminEventProgramEventsUpdateResponses = {
 export type AdminEventProgramEventsUpdateResponse =
     AdminEventProgramEventsUpdateResponses[keyof AdminEventProgramEventsUpdateResponses];
 
+export type AdminEventProgramEventsImportCreateData = {
+    body: EventImportRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/program/events/import/";
+};
+
+export type AdminEventProgramEventsImportCreateResponses = {
+    201: Array<ProgramEvent>;
+};
+
+export type AdminEventProgramEventsImportCreateResponse =
+    AdminEventProgramEventsImportCreateResponses[keyof AdminEventProgramEventsImportCreateResponses];
+
 export type AdminEventStoreItemVariantsListData = {
     body?: never;
     path: {

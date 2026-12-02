@@ -155,6 +155,8 @@ import type {
     AdminEventProgramEventsCreateResponses,
     AdminEventProgramEventsDestroyData,
     AdminEventProgramEventsDestroyResponses,
+    AdminEventProgramEventsImportCreateData,
+    AdminEventProgramEventsImportCreateResponses,
     AdminEventProgramEventsListData,
     AdminEventProgramEventsListResponses,
     AdminEventProgramEventsPartialUpdateData,
@@ -2362,6 +2364,35 @@ export const adminEventProgramEventsUpdate = <ThrowOnError extends boolean = fal
         ...options,
         headers: {
             "Content-Type": null,
+            ...options.headers,
+        },
+    });
+
+/**
+ * Import program events from another event
+ *
+ * Copies the selected program events of the source event into this event, together with their images. Start and end times are moved by time_offset_hours, and copied program events are inactive. Superusers only.
+ */
+export const adminEventProgramEventsImportCreate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventProgramEventsImportCreateData, ThrowOnError>
+): RequestResult<AdminEventProgramEventsImportCreateResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        AdminEventProgramEventsImportCreateResponses,
+        unknown,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/program/events/import/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
             ...options.headers,
         },
     });

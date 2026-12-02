@@ -12,6 +12,12 @@
                     </template>
                     {{ t("ProgramEventsView.newProgramEvent") }}
                 </v-btn>
+                <v-btn v-if="auth.isSuperUser()" class="ml-2" variant="tonal" @click="openImport">
+                    <template #prepend>
+                        <FontAwesomeIcon :icon="faFileImport" />
+                    </template>
+                    {{ t("ProgramEventsView.importFromEvent") }}
+                </v-btn>
                 <v-text-field
                     v-model="tableState.search.value"
                     variant="outlined"
@@ -112,11 +118,23 @@
                 </v-data-table-server>
             </v-row>
         </v-col>
+        <ImportFromEventDialog
+            ref="importDialog"
+            :event-id="eventId"
+            :title="t('ProgramEventsView.importTitle')"
+            :note="t('ProgramEventsView.importNote')"
+            :columns="importColumns"
+            time-offset
+            :load-items="loadImportItems"
+            :duplicate-key="importDuplicateKey"
+            :import-items="importItems"
+            @imported="onImported"
+        />
     </LayoutBase>
 </template>
 
 <script setup lang="ts">
-import { faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faFileImport, faPlus } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { debounce, parseInt } from "lodash-es";
 import { type Ref, computed, inject, ref, watch } from "vue";
@@ -127,6 +145,10 @@ import * as api from "@instanssi/api";
 import type { ProgramEvent } from "@instanssi/api";
 import BooleanIcon from "@/components/table/BooleanIcon.vue";
 import DateTimeCell from "@/components/table/DateTimeCell.vue";
+import ImportFromEventDialog, {
+    type ImportColumn,
+    type ImportSourceItem,
+} from "@/components/dialogs/ImportFromEventDialog.vue";
 import ImageCell from "@/components/table/ImageCell.vue";
 import LayoutBase, { type BreadcrumbItem } from "@/components/layout/LayoutBase.vue";
 import LongTextCell from "@/components/table/LongTextCell.vue";
@@ -139,6 +161,7 @@ import { useEvents } from "@/services/events";
 import { type LoadArgs, getLoadArgs } from "@/services/utils/query_tools";
 import { confirmDialogKey } from "@/symbols";
 import type { ConfirmDialogType } from "@/symbols";
+import { shiftWallClock } from "@/utils/datetime";
 import { getApiErrorMessage } from "@/utils/http";
 
 const props = defineProps<{ eventId: string }>();
@@ -341,5 +364,51 @@ function editItem(id: number): void {
 
 function createItem(): void {
     router.push({ name: "program-new", params: { eventId: eventId.value }, query: route.query });
+}
+
+const importDialog: Ref<InstanceType<typeof ImportFromEventDialog> | undefined> = ref(undefined);
+const importColumns = computed<ImportColumn[]>(() => [
+    { key: "start", title: t("ProgramEventsView.headers.start"), datetime: true },
+    { key: "end", title: t("ProgramEventsView.headers.end"), datetime: true },
+    { key: "place", title: t("ProgramEventsView.headers.place") },
+]);
+
+function openImport(): void {
+    importDialog.value?.open();
+}
+
+async function loadImportItems(sourceEventId: number): Promise<ImportSourceItem[]> {
+    const response = await api.adminEventProgramEventsList({
+        path: { event_pk: sourceEventId },
+        query: { limit: 500, ordering: "start" },
+    });
+    // The dialog lists and matches items by name; program events have a title instead
+    return response.data!.results.map((programEvent) => ({
+        ...programEvent,
+        name: programEvent.title,
+    }));
+}
+
+/** Titles like "Sauna" repeat on several days, so a duplicate must also start at the same time. */
+function importDuplicateKey(item: ImportSourceItem, timeOffsetHours: number): string {
+    const start = shiftWallClock(item.start as string, timeOffsetHours);
+    return `${item.name.trim().toLowerCase()} ${start}`;
+}
+
+async function importItems(
+    sourceEventId: number,
+    ids: number[],
+    timeOffsetHours: number
+): Promise<number> {
+    const response = await api.adminEventProgramEventsImportCreate({
+        path: { event_pk: eventId.value },
+        body: { source_event: sourceEventId, ids, time_offset_hours: timeOffsetHours },
+    });
+    return response.data!.length;
+}
+
+function onImported(count: number): void {
+    toast.success(t("ProgramEventsView.importSuccess", { count }));
+    flushData();
 }
 </script>

@@ -155,6 +155,11 @@ const props = withDefaults(
         /** Whether the objects have datetimes that can be moved. */
         timeOffset?: boolean;
         loadItems: (eventId: number) => Promise<ImportSourceItem[]>;
+        /**
+         * Key for spotting items that already exist in this event; the name by default.
+         * Gets the hours the source items are moved by, and 0 for this event's own items.
+         */
+        duplicateKey?: (item: ImportSourceItem, timeOffsetHours: number) => string;
         /** Runs the import and returns the number of objects created. */
         importItems: (
             sourceEventId: number,
@@ -162,7 +167,12 @@ const props = withDefaults(
             timeOffsetHours: number
         ) => Promise<number>;
     }>(),
-    { note: "", columns: () => [], timeOffset: false }
+    {
+        note: "",
+        columns: () => [],
+        timeOffset: false,
+        duplicateKey: (item: ImportSourceItem) => item.name.trim().toLowerCase(),
+    }
 );
 
 const emit = defineEmits<{
@@ -178,7 +188,7 @@ const sourceEventId: Ref<number | null> = ref(null);
 const offsetDays: Ref<number | string> = ref(0);
 const offsetHours: Ref<number | string> = ref(0);
 const items: Ref<ImportSourceItem[]> = ref([]);
-const existingNames: Ref<Set<string>> = ref(new Set());
+const existingKeys: Ref<Set<string>> = ref(new Set());
 const selected: Ref<number[]> = ref([]);
 const loading = ref(false);
 const importing = ref(false);
@@ -212,12 +222,8 @@ const offsetTotalHours = computed(() =>
     props.timeOffset ? toInt(offsetDays.value) * 24 + toInt(offsetHours.value) : 0
 );
 
-function normalizeName(name: string): string {
-    return name.trim().toLowerCase();
-}
-
 function isDuplicate(item: ImportSourceItem): boolean {
-    return existingNames.value.has(normalizeName(item.name));
+    return existingKeys.value.has(props.duplicateKey(item, offsetTotalHours.value));
 }
 
 /** The latest event before the target event, or the newest one if there is none. */
@@ -257,13 +263,13 @@ watch(sourceEventId, (id) => {
     loadSourceItems(id);
 });
 
-async function loadExistingNames() {
+async function loadExistingKeys() {
     try {
         const existing = await props.loadItems(props.eventId);
-        existingNames.value = new Set(existing.map((item) => normalizeName(item.name)));
+        existingKeys.value = new Set(existing.map((item) => props.duplicateKey(item, 0)));
     } catch (e) {
         // Only used for marking duplicates; the import works without it.
-        existingNames.value = new Set();
+        existingKeys.value = new Set();
         console.error(e);
     }
 }
@@ -273,7 +279,7 @@ async function open() {
     selected.value = [];
     sourceEventId.value = null;
     const modal = dialog.value?.modal();
-    await loadExistingNames();
+    await loadExistingKeys();
     sourceEventId.value = defaultSourceEventId();
     await modal;
 }

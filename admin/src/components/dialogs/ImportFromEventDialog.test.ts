@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import DateTimeCell from "@/components/table/DateTimeCell.vue";
 import { VDialogStub, vuetify } from "@/test/helpers/component-stubs";
+import { shiftWallClock } from "@/utils/datetime";
 
 import ImportFromEventDialog, { type ImportSourceItem } from "./ImportFromEventDialog.vue";
 
@@ -43,7 +44,12 @@ const importItems = vi.fn((_source: number, ids: number[], _hours: number) =>
     Promise.resolve(ids.length)
 );
 
-function mountDialog(props: { timeOffset?: boolean } = {}) {
+function mountDialog(
+    props: {
+        timeOffset?: boolean;
+        duplicateKey?: (item: ImportSourceItem, timeOffsetHours: number) => string;
+    } = {}
+) {
     return mount(ImportFromEventDialog, {
         props: {
             eventId: TARGET_EVENT.id,
@@ -115,6 +121,22 @@ describe("ImportFromEventDialog", () => {
 
         await clickImport(wrapper);
         expect(importItems).toHaveBeenCalledWith(LAST_YEAR.id, [21, 22], 364 * 24);
+    });
+
+    it("matches duplicates with the given key, using the moved times", async () => {
+        const wrapper = mountDialog({
+            duplicateKey: (item, hours) =>
+                `${item.name.trim().toLowerCase()} ${item.adding_end ? shiftWallClock(item.adding_end as string, hours) : ""}`,
+        });
+        await openDialog(wrapper);
+
+        // "demo" moved by 364 days lands on the same time as the existing "Demo "
+        const rows = () => wrapper.findAll("tbody tr");
+        expect(rows()[0]!.text()).toContain("ImportFromEventDialog.alreadyExists");
+
+        // A week later it is a different item
+        await offsetInputs(wrapper)[0]!.setValue(371);
+        expect(rows()[0]!.text()).not.toContain("ImportFromEventDialog.alreadyExists");
     });
 
     it("shows the moved times with the original time below", async () => {

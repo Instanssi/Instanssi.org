@@ -71,10 +71,17 @@ function bestUnitForBytes(bytes: number | null): SizeUnit {
     return "B";
 }
 
+/**
+ * The byte value this field last emitted. When the parent passes it back down, the change
+ * came from the user typing here, and the unit they are typing in must not change under them.
+ */
+let lastEmitted: number | null | undefined = undefined;
+
 const displayValue = computed({
     get: () => bytesToUnit(props.modelValue, sizeUnit.value),
     set: (val) => {
-        emit("update:modelValue", unitToBytes(val, sizeUnit.value));
+        lastEmitted = unitToBytes(val, sizeUnit.value);
+        emit("update:modelValue", lastEmitted);
     },
 });
 
@@ -82,6 +89,7 @@ const displayValue = computed({
 watch(
     () => props.modelValue,
     (newVal, oldVal) => {
+        if (newVal === lastEmitted) return;
         if (oldVal === null && newVal !== null) {
             sizeUnit.value = bestUnitForBytes(newVal);
         }

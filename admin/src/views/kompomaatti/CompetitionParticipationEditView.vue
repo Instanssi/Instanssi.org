@@ -37,7 +37,9 @@
                             v-model="participantName.value.value"
                             :error-messages="participantName.errorMessage.value"
                             variant="outlined"
-                            :label="t('CompetitionParticipationEditView.labels.participantName')"
+                            :label="
+                                t('CompetitionParticipationEditView.labels.participantName') + ' *'
+                            "
                         />
 
                         <FormSection>
@@ -194,7 +196,7 @@ const userOptions = computed(() => users.value.map((u) => ({ title: u.username, 
 const validationSchema = yupObject({
     competition: yupNumber().required(),
     user: yupNumber().required(),
-    participantName: yupString().max(64),
+    participantName: yupString().trim().required().max(32),
     score: yupNumber().nullable(),
     disqualified: yupBoolean(),
     disqualifiedReason: yupString(),

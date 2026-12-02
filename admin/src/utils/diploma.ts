@@ -210,7 +210,7 @@ function drawDiplomaContent(page: PDFPage, data: DiplomaData, font: PDFFont): vo
     currentY -= 12;
 
     // 8. Achievement text - BLACK (may wrap to multiple lines)
-    currentY = drawCenteredText(page, achievementText, font, 12, currentY, BLACK);
+    drawCenteredText(page, achievementText, font, 12, currentY, BLACK);
 
     // Signature section starts ~229mm from top (650pt), independent of content above
     currentY = PAGE_HEIGHT - 650;

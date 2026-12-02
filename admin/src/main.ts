@@ -30,7 +30,13 @@ function init() {
         app,
         dsn: import.meta.env.VITE_SENTRY_DSN ?? "",
         integrations: [Sentry.browserTracingIntegration({ router })],
-        sendDefaultPii: false,
+        dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: false,
+            httpBodies: [],
+            urlQueryParams: { deny: ["forwarded", "-ip", "remote-", "via", "-user"] },
+        },
         maxBreadcrumbs: 25,
     });
 

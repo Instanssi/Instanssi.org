@@ -36,6 +36,15 @@ def staff_api_client(api_client, staff_user, password) -> Generator[APIClient, A
 
 
 @fixture
+def non_staff_super_api_client(api_client, create_user, password) -> Generator[APIClient, Any, None]:
+    """A superuser whose staff status has been removed."""
+    user = create_user(is_staff=False, is_superuser=True)
+    api_client.login(username=user.username, password=password)
+    yield api_client
+    api_client.logout()
+
+
+@fixture
 def super_api_client(api_client, super_user, password) -> Generator[APIClient, Any, None]:
     api_client.login(username=super_user.username, password=password)
     yield api_client

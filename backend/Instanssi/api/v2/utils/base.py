@@ -9,7 +9,14 @@ from django.views.decorators.debug import sensitive_post_parameters
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.mixins import CreateModelMixin
 from rest_framework.pagination import LimitOffsetPagination
-from rest_framework.permissions import AllowAny, DjangoModelPermissions, IsAdminUser
+from rest_framework.permissions import (
+    AllowAny,
+    BasePermission,
+    DjangoModelPermissions,
+    IsAdminUser,
+)
+from rest_framework.request import Request
+from rest_framework.views import APIView
 from rest_framework.viewsets import (
     GenericViewSet,
     ModelViewSet,
@@ -37,6 +44,18 @@ class EnforceCSRFViewSet(ViewSet):
     @method_decorator(never_cache)
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         return super().dispatch(request, *args, **kwargs)
+
+
+class IsSuperUser(BasePermission):
+    """Allows access only to superusers.
+
+    For actions that are too broad for per-model permissions, such as copying
+    objects between events. Use together with IsAdminUser, like the other admin
+    endpoints, so that a superuser without staff status is refused.
+    """
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
 
 
 class FullDjangoModelPermissions(DjangoModelPermissions):

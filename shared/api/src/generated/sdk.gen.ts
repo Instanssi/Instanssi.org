@@ -78,6 +78,8 @@ import type {
     AdminEventKompomaattiCompetitionsCreateResponses,
     AdminEventKompomaattiCompetitionsDestroyData,
     AdminEventKompomaattiCompetitionsDestroyResponses,
+    AdminEventKompomaattiCompetitionsImportCreateData,
+    AdminEventKompomaattiCompetitionsImportCreateResponses,
     AdminEventKompomaattiCompetitionsListData,
     AdminEventKompomaattiCompetitionsListResponses,
     AdminEventKompomaattiCompetitionsPartialUpdateData,
@@ -90,6 +92,8 @@ import type {
     AdminEventKompomaattiComposCreateResponses,
     AdminEventKompomaattiComposDestroyData,
     AdminEventKompomaattiComposDestroyResponses,
+    AdminEventKompomaattiComposImportCreateData,
+    AdminEventKompomaattiComposImportCreateResponses,
     AdminEventKompomaattiComposListData,
     AdminEventKompomaattiComposListResponses,
     AdminEventKompomaattiComposPartialUpdateData,
@@ -173,6 +177,8 @@ import type {
     AdminEventStoreItemsCreateResponses,
     AdminEventStoreItemsDestroyData,
     AdminEventStoreItemsDestroyResponses,
+    AdminEventStoreItemsImportCreateData,
+    AdminEventStoreItemsImportCreateResponses,
     AdminEventStoreItemsListData,
     AdminEventStoreItemsListResponses,
     AdminEventStoreItemsPartialUpdateData,
@@ -1366,6 +1372,35 @@ export const adminEventKompomaattiCompetitionsUpdate = <ThrowOnError extends boo
     });
 
 /**
+ * Import competitions from another event
+ *
+ * Copies the selected competitions of the source event into this event. All datetime fields are moved by time_offset_hours. Copied competitions are inactive and their results are hidden. Participations are not copied. Superusers only.
+ */
+export const adminEventKompomaattiCompetitionsImportCreate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventKompomaattiCompetitionsImportCreateData, ThrowOnError>
+): RequestResult<AdminEventKompomaattiCompetitionsImportCreateResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        AdminEventKompomaattiCompetitionsImportCreateResponses,
+        unknown,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/kompomaatti/competitions/import/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers,
+        },
+    });
+
+/**
  * Staff viewset for managing compos.
  */
 export const adminEventKompomaattiComposList = <ThrowOnError extends boolean = false>(
@@ -1506,6 +1541,35 @@ export const adminEventKompomaattiComposUpdate = <ThrowOnError extends boolean =
             },
         ],
         url: "/api/v2/admin/event/{event_pk}/kompomaatti/compos/{id}/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers,
+        },
+    });
+
+/**
+ * Import compos from another event
+ *
+ * Copies the selected compos of the source event into this event. All datetime fields are moved by time_offset_hours. Copied compos are inactive and their voting results are hidden. Entries are not copied. Superusers only.
+ */
+export const adminEventKompomaattiComposImportCreate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventKompomaattiComposImportCreateData, ThrowOnError>
+): RequestResult<AdminEventKompomaattiComposImportCreateResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        AdminEventKompomaattiComposImportCreateResponses,
+        unknown,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/kompomaatti/compos/import/",
         ...options,
         headers: {
             "Content-Type": "application/json",
@@ -2579,6 +2643,35 @@ export const adminEventStoreItemsUpdate = <ThrowOnError extends boolean = false>
         ...options,
         headers: {
             "Content-Type": null,
+            ...options.headers,
+        },
+    });
+
+/**
+ * Import store items from another event
+ *
+ * Copies the selected store items of the source event into this event, together with their variants and images. Copied items are not available for purchase, and secret items get a new random secret key. time_offset_hours is ignored. Superusers only.
+ */
+export const adminEventStoreItemsImportCreate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventStoreItemsImportCreateData, ThrowOnError>
+): RequestResult<AdminEventStoreItemsImportCreateResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).post<
+        AdminEventStoreItemsImportCreateResponses,
+        unknown,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/store/items/import/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
             ...options.headers,
         },
     });

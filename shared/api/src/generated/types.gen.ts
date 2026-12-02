@@ -618,7 +618,7 @@ export type ContentType = {
  * * `MZ` - Mozambique
  * * `MM` - Myanmar
  * * `NA` - Namibia
- * * `NR` - Nauru
+ * * `NR` - Naoero
  * * `NP` - Nepal
  * * `NL` - Netherlands
  * * `NC` - New Caledonia
@@ -993,6 +993,21 @@ export type Event = {
      * Event main page
      */
     mainurl?: string | string;
+};
+
+/**
+ * Request body for the import-from-event actions.
+ */
+export type EventImportRequest = {
+    source_event: number;
+    /**
+     * IDs of the objects in the source event to copy.
+     */
+    ids: Array<number>;
+    /**
+     * Hours to add to every datetime field of the copied objects. Applied in local wall-clock time, so times stay the same across DST changes.
+     */
+    time_offset_hours?: number;
 };
 
 /**
@@ -5235,6 +5250,22 @@ export type AdminEventKompomaattiCompetitionsUpdateResponses = {
 export type AdminEventKompomaattiCompetitionsUpdateResponse =
     AdminEventKompomaattiCompetitionsUpdateResponses[keyof AdminEventKompomaattiCompetitionsUpdateResponses];
 
+export type AdminEventKompomaattiCompetitionsImportCreateData = {
+    body: EventImportRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/kompomaatti/competitions/import/";
+};
+
+export type AdminEventKompomaattiCompetitionsImportCreateResponses = {
+    201: Array<Competition>;
+};
+
+export type AdminEventKompomaattiCompetitionsImportCreateResponse =
+    AdminEventKompomaattiCompetitionsImportCreateResponses[keyof AdminEventKompomaattiCompetitionsImportCreateResponses];
+
 export type AdminEventKompomaattiComposListData = {
     body?: never;
     path: {
@@ -5370,6 +5401,22 @@ export type AdminEventKompomaattiComposUpdateResponses = {
 
 export type AdminEventKompomaattiComposUpdateResponse =
     AdminEventKompomaattiComposUpdateResponses[keyof AdminEventKompomaattiComposUpdateResponses];
+
+export type AdminEventKompomaattiComposImportCreateData = {
+    body: EventImportRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/kompomaatti/compos/import/";
+};
+
+export type AdminEventKompomaattiComposImportCreateResponses = {
+    201: Array<Compo>;
+};
+
+export type AdminEventKompomaattiComposImportCreateResponse =
+    AdminEventKompomaattiComposImportCreateResponses[keyof AdminEventKompomaattiComposImportCreateResponses];
 
 export type AdminEventKompomaattiEntriesListData = {
     body?: never;
@@ -6315,6 +6362,22 @@ export type AdminEventStoreItemsUpdateResponses = {
 
 export type AdminEventStoreItemsUpdateResponse =
     AdminEventStoreItemsUpdateResponses[keyof AdminEventStoreItemsUpdateResponses];
+
+export type AdminEventStoreItemsImportCreateData = {
+    body: EventImportRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/store/items/import/";
+};
+
+export type AdminEventStoreItemsImportCreateResponses = {
+    201: Array<StoreItem>;
+};
+
+export type AdminEventStoreItemsImportCreateResponse =
+    AdminEventStoreItemsImportCreateResponses[keyof AdminEventStoreItemsImportCreateResponses];
 
 export type AdminEventStoreReceiptsListData = {
     body?: never;

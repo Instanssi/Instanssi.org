@@ -46,6 +46,18 @@
       "disqualifiedOn": "Disqualified",
       "disqualifiedOff": "Not disqualified"
     },
+    "ImportFromEventDialog": {
+      "sourceEvent": "Copy from event",
+      "offsetDays": "Move times by days",
+      "offsetHours": "and hours",
+      "noOtherEvents": "There are no other events to import from.",
+      "noItems": "The selected event has nothing to import.",
+      "alreadyExists": "Already exists",
+      "was": "Was:",
+      "import": "Import ({count})",
+      "loadFailure": "Failed to load data from the event; try again later.",
+      "importFailure": "Import failed; try again later."
+    },
     "PreviewDialog": {
       "imageTitle": "Image Preview",
       "videoTitle": "Video Preview",
@@ -258,7 +270,11 @@
       "allStatuses": "All",
       "activeOnly": "Active",
       "inactiveOnly": "Inactive",
-      "liveVoting": "Live voting"
+      "liveVoting": "Live voting",
+      "importFromEvent": "Import from event",
+      "importTitle": "Import compos from another event",
+      "importNote": "Entries are not copied. Copied compos are inactive, and their voting results are hidden.",
+      "importSuccess": "Compos imported: {count}"
     },
     "CompoEditView": {
       "newTitle": "New Compo",
@@ -463,7 +479,11 @@
       "filterByStatus": "Status",
       "allStatuses": "All",
       "activeOnly": "Active",
-      "inactiveOnly": "Inactive"
+      "inactiveOnly": "Inactive",
+      "importFromEvent": "Import from event",
+      "importTitle": "Import competitions from another event",
+      "importNote": "Participations are not copied. Copied competitions are inactive, and their results are hidden.",
+      "importSuccess": "Competitions imported: {count}"
     },
     "CompetitionEditView": {
       "newTitle": "New Competition",
@@ -746,7 +766,11 @@
       "nonTicketsOnly": "Non-tickets",
       "allVisibility": "All",
       "secretOnly": "Secret",
-      "publicOnly": "Public"
+      "publicOnly": "Public",
+      "importFromEvent": "Import from event",
+      "importTitle": "Import products from another event",
+      "importNote": "Products are copied with their images and variants. Copies are not available for purchase until you enable them, and secret products get a new secret key.",
+      "importSuccess": "Products imported: {count}"
     },
     "StoreItemEditView": {
       "newTitle": "New Product",

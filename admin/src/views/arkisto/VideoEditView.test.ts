@@ -180,7 +180,10 @@ describe("VideoEditView", () => {
             await flushPromises();
 
             // Change name
-            await fillVideoForm(wrapper, { name: "Updated Video Name" });
+            await fillVideoForm(wrapper, {
+                name: "Updated Video Name",
+                description: "Video description",
+            });
 
             await submitForm(wrapper);
 
@@ -211,6 +214,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video Name",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -234,6 +238,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video Name",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -253,6 +258,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video Name",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -261,7 +267,7 @@ describe("VideoEditView", () => {
         });
     });
 
-    describe("optional fields", () => {
+    describe("description", () => {
         it("submits with description when filled", async () => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
@@ -281,7 +287,7 @@ describe("VideoEditView", () => {
             });
         });
 
-        it("submits with empty description", async () => {
+        it("does not submit when description is missing", async () => {
             const wrapper = mountComponent({ eventId: "1" });
             await flushPromises();
 
@@ -289,15 +295,28 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "My Video",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-                // Don't set description
+                // Don't set description; the backend rejects a blank one
             });
 
             await submitForm(wrapper);
 
-            expect(api.adminEventArkistoVideosCreate).toHaveBeenCalled();
-            expectApiCalledWithBody(vi.mocked(api.adminEventArkistoVideosCreate), {
-                description: "",
+            expect(api.adminEventArkistoVideosCreate).not.toHaveBeenCalled();
+        });
+
+        it("does not submit when description is only whitespace", async () => {
+            const wrapper = mountComponent({ eventId: "1" });
+            await flushPromises();
+
+            await fillVideoForm(wrapper, {
+                category: 1,
+                name: "My Video",
+                youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "   ",
             });
+
+            await submitForm(wrapper);
+
+            expect(api.adminEventArkistoVideosCreate).not.toHaveBeenCalled();
         });
     });
 
@@ -310,6 +329,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -325,6 +345,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video",
                 youtubeUrl: "https://youtu.be/dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -340,6 +361,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video",
                 youtubeUrl: "dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -355,6 +377,7 @@ describe("VideoEditView", () => {
                 category: 1,
                 name: "Video",
                 youtubeUrl: "not-a-youtube-url",
+                description: "Video description",
             });
 
             await submitForm(wrapper);
@@ -389,6 +412,7 @@ describe("VideoEditView", () => {
             await fillVideoForm(wrapper, {
                 name: "Video Name",
                 youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+                description: "Video description",
             });
 
             await submitForm(wrapper);

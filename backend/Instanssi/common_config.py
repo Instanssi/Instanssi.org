@@ -295,6 +295,9 @@ def make_email_conf(debug_mode: bool, **smtp_options: Any) -> dict[str, dict[str
     }
 
 
+_SENTRY_DENY_TERMS = ["forwarded", "-ip", "remote-", "via", "-user"]
+
+
 def setup_sentry(conf: dict[str, Any]) -> None:
     import logging
 
@@ -306,9 +309,18 @@ def setup_sentry(conf: dict[str, Any]) -> None:
 
     sentry_sdk.init(
         dsn=conf.get("SENTRY_DSN"),
-        send_default_pii=False,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_bodies": [],
+            "http_headers": {"request": {"mode": "denylist", "terms": _SENTRY_DENY_TERMS}},
+            "url_query_params": {"mode": "denylist", "terms": _SENTRY_DENY_TERMS},
+            "stack_frame_variables": {"mode": "denylist"},
+            "database_query_data": False,
+            "queues": False,
+        },
         integrations=[
-            LoggingIntegration(level=logging.INFO, event_level=logging.ERROR),
+            LoggingIntegration(level=None, breadcrumb_level=logging.INFO, event_level=logging.ERROR),
             DjangoIntegration(),
             RedisIntegration(),
             CeleryIntegration(),

@@ -91,6 +91,11 @@ async function mountView() {
                     props: ["changes", "fieldLabel"],
                     methods: { modal: () => mockSaveModal() },
                 },
+                ScheduleItemDialog: {
+                    name: "ScheduleItemDialog",
+                    template: "<div />",
+                    props: ["modelValue", "item", "savedTimes", "editTo", "fieldLabel"],
+                },
             },
             provide: { [confirmDialogKey as symbol]: ref({ confirm: mockConfirm }) },
         },
@@ -530,6 +535,54 @@ describe("ScheduleView", () => {
 
             expect(mockToast.error).toHaveBeenCalledWith("ScheduleView.saveTimeout");
             expect(changesOf(wrapper)).toHaveLength(1);
+        });
+    });
+
+    describe("opening an item", () => {
+        async function openCompo(wrapper: Wrapper) {
+            wrapper.findComponent(ScheduleTimeline).vm.$emit("open", itemOf(wrapper, "compo"));
+            await flushPromises();
+            return wrapper.findComponent({ name: "ScheduleItemDialog" });
+        }
+
+        it("shows the item's details with a link to its edit page", async () => {
+            grantAll();
+            const wrapper = await mountView();
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("modelValue")).toBe(true);
+            expect(dialog.props("item")).toMatchObject({ kind: "compo", id: 3 });
+            expect(dialog.props("editTo")).toEqual({
+                name: "compos-edit",
+                params: { eventId: "1", id: 3 },
+            });
+        });
+
+        it("has no edit link for an item the user may only view", async () => {
+            permissions.add("view_compo");
+            const wrapper = await mountView();
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("modelValue")).toBe(true);
+            expect(dialog.props("editTo")).toBeNull();
+        });
+
+        it("passes the saved times of an item with unsaved changes", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            const saved = [...item.times];
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("savedTimes")).toEqual(saved);
         });
     });
 

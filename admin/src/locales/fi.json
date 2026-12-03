@@ -1159,6 +1159,11 @@
         "competition": "Kilpailut",
         "program": "Ohjelmatapahtumat"
       },
+      "kinds": {
+        "compo": "Kompo",
+        "competition": "Kilpailu",
+        "program": "Ohjelmatapahtuma"
+      },
       "fields": {
         "compo": {
           "adding_end": "Entryjen lisäyksen takaraja",
@@ -1193,7 +1198,7 @@
       "snap": "Tarttuminen",
       "snapMinutes": "{minutes} min",
       "showInactive": "Näytä ei-aktiiviset",
-      "help": "Raahaa palkkia siirtääksesi sitä jaksoa. Raahaa palkin reunaa tai vinoneliötä muuttaaksesi yhtä aikaa. Pidä Shift pohjassa raahatessa siirtääksesi kohteen kaikkia aikoja. Esc peruu raahauksen. Napsauta avataksesi. Muutokset tallentuvat vasta, kun painat Tallenna.",
+      "help": "Raahaa palkkia siirtääksesi sitä jaksoa. Raahaa palkin reunaa tai vinoneliötä muuttaaksesi yhtä aikaa. Pidä Shift pohjassa raahatessa siirtääksesi kohteen kaikkia aikoja. Esc peruu raahauksen. Napsauta nähdäksesi tiedot. Muutokset tallentuvat vasta, kun painat Tallenna.",
       "empty": "Ei mitään",
       "loadFailure": "Aikataulun lataus epäonnistui.",
       "saveFailure": "Muutosten tallennus epäonnistui. Mitään ei tallennettu.",
@@ -1212,6 +1217,10 @@
         "before": "Ennen",
         "after": "Jälkeen",
         "difference": "Muutos"
+      },
+      "itemDialog": {
+        "inactive": "Ei-aktiivinen",
+        "saved": "Tallennettu:"
       }
     },
     "UploadsView": {

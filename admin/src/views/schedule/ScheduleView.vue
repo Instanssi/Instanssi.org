@@ -132,6 +132,13 @@
             />
         </v-col>
         <ScheduleSaveDialog ref="saveDialog" :changes="changes" :field-label="fieldLabel" />
+        <ScheduleItemDialog
+            v-model="itemDialogOpen"
+            :item="openedItem"
+            :saved-times="openedItem ? savedTimes.get(itemKey(openedItem)) : undefined"
+            :edit-to="openedItemEditRoute"
+            :field-label="fieldLabel"
+        />
     </LayoutBase>
 </template>
 
@@ -149,12 +156,13 @@ import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { parseInt } from "lodash-es";
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { onBeforeRouteLeave, onBeforeRouteUpdate, useRouter } from "vue-router";
+import { type RouteLocationRaw, onBeforeRouteLeave, onBeforeRouteUpdate } from "vue-router";
 import { useToast } from "vue-toastification";
 import * as api from "@instanssi/api";
 import { type Compo, type Competition, type ProgramEvent, TransportError } from "@instanssi/api";
 
 import LayoutBase, { type BreadcrumbItem } from "@/components/layout/LayoutBase.vue";
+import ScheduleItemDialog from "@/components/schedule/ScheduleItemDialog.vue";
 import ScheduleSaveDialog from "@/components/schedule/ScheduleSaveDialog.vue";
 import ScheduleTimeline, { type ScheduleSection } from "@/components/schedule/ScheduleTimeline.vue";
 import "@/components/schedule/schedule.css";
@@ -180,7 +188,6 @@ import {
 
 const props = defineProps<{ eventId: string }>();
 const { t } = useI18n();
-const router = useRouter();
 const toast = useToast();
 const confirmDialog: ConfirmDialogType = inject(confirmDialogKey)!;
 const auth = useAuth();
@@ -468,8 +475,19 @@ onBeforeUnmount(() => {
 
 // --- Navigation ---
 
+const openedItem = ref<ScheduleItem | null>(null);
+const itemDialogOpen = ref(false);
+
+/** The edit page of the opened item, when the user may edit it. */
+const openedItemEditRoute = computed((): RouteLocationRaw | null => {
+    const item = openedItem.value;
+    if (!item || !canChange(item.kind)) return null;
+    return { name: EDIT_ROUTES[item.kind], params: { eventId: props.eventId, id: item.id } };
+});
+
 function openItem(item: ScheduleItem): void {
-    router.push({ name: EDIT_ROUTES[item.kind], params: { eventId: eventId.value, id: item.id } });
+    openedItem.value = item;
+    itemDialogOpen.value = true;
 }
 
 /** Zoom to the days of the party, starting from the event's date. */

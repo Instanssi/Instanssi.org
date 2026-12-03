@@ -1159,6 +1159,11 @@
         "competition": "Competitions",
         "program": "Program events"
       },
+      "kinds": {
+        "compo": "Compo",
+        "competition": "Competition",
+        "program": "Program event"
+      },
       "fields": {
         "compo": {
           "adding_end": "Entry adding deadline",
@@ -1193,7 +1198,7 @@
       "snap": "Snap to",
       "snapMinutes": "{minutes} min",
       "showInactive": "Show inactive",
-      "help": "Drag a bar to move that block. Drag a bar edge or a diamond to change one time. Hold Shift while dragging to move all times of the item. Press Esc while dragging to cancel. Click to open. Changes are saved only when you press Save.",
+      "help": "Drag a bar to move that block. Drag a bar edge or a diamond to change one time. Hold Shift while dragging to move all times of the item. Press Esc while dragging to cancel. Click to show details. Changes are saved only when you press Save.",
       "empty": "Nothing here",
       "loadFailure": "Failed to load the schedule.",
       "saveFailure": "Failed to save the changes. Nothing was saved.",
@@ -1212,6 +1217,10 @@
         "before": "Before",
         "after": "After",
         "difference": "Change"
+      },
+      "itemDialog": {
+        "inactive": "Inactive",
+        "saved": "Saved:"
       }
     },
     "UploadsView": {

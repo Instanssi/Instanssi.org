@@ -41,6 +41,8 @@ groups: list[dict[str, Any]] = [
         "permissions": [
             "kompomaatti.view_event",
             "infodesk.*_infodeskaccess",
+            "store.view_storeitem",
+            "store.view_storeitemvariant",
             "store.view_storetransaction",
             "store.view_transactionitem",
         ],

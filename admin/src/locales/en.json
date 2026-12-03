@@ -138,7 +138,8 @@
         "arkistoVideos": "Videos",
         "apiTokens": "API Tokens",
         "auditLog": "Audit Log",
-        "infodesk": "Infodesk"
+        "infodesk": "Infodesk",
+        "schedule": "Schedule"
       }
     },
     "MainNavigation": {
@@ -1149,6 +1150,68 @@
         "activeOff": "Event is inactive",
         "activeHintOn": "Event is visible in the program",
         "activeHintOff": "Event is hidden from the program"
+      }
+    },
+    "ScheduleView": {
+      "title": "Schedule",
+      "sections": {
+        "compo": "Compos",
+        "competition": "Competitions",
+        "program": "Program events"
+      },
+      "fields": {
+        "compo": {
+          "adding_end": "Entry adding deadline",
+          "editing_end": "Entry editing deadline",
+          "compo_start": "Compo start",
+          "voting_end": "Voting end"
+        },
+        "competition": {
+          "participation_end": "Participation deadline",
+          "start": "Start",
+          "end": "End"
+        },
+        "program": {
+          "start": "Start",
+          "end": "End"
+        }
+      },
+      "legend": {
+        "adding": "Entry adding",
+        "editing": "Entry editing",
+        "compoStart": "Compo start",
+        "voting": "Voting window",
+        "participation": "Participation",
+        "competition": "Competition",
+        "program": "Program event"
+      },
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "eventDays": "Event days",
+      "fitAll": "Fit all",
+      "goToNow": "Now",
+      "snap": "Snap to",
+      "snapMinutes": "{minutes} min",
+      "showInactive": "Show inactive",
+      "help": "Drag a bar to move that block. Drag a bar edge or a diamond to change one time. Hold Shift while dragging to move all times of the item. Press Esc while dragging to cancel. Click to open. Changes are saved only when you press Save.",
+      "empty": "Nothing here",
+      "loadFailure": "Failed to load the schedule.",
+      "saveFailure": "Failed to save the changes. Nothing was saved.",
+      "saveTimeout": "The save did not finish in time, so it may or may not have gone through. The changes are kept: saving them again is safe.",
+      "undo": "Undo",
+      "save": "Save",
+      "undoHint": "Undo the latest change (Ctrl+Z)",
+      "unsaved": "Unsaved changes",
+      "saveSuccess": "Saved. Items saved: {count}.",
+      "confirmDiscard": "The schedule has unsaved changes. Leave and discard them?",
+      "saveDialog": {
+        "title": "Save changes",
+        "intro": "These times will be saved:",
+        "item": "Item",
+        "field": "Time",
+        "before": "Before",
+        "after": "After",
+        "difference": "Change"
       }
     },
     "UploadsView": {

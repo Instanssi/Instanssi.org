@@ -182,6 +182,21 @@ const router = createRouter({
             props: true,
             component: () => import("@/views/blog/BlogView.vue"),
         },
+        // Schedule of compos, competitions and program events
+        {
+            path: "/:eventId(\\d+)/schedule",
+            name: "schedule",
+            meta: {
+                requireAuth: true,
+                requireAnyViewPermission: [
+                    PermissionTarget.COMPO,
+                    PermissionTarget.COMPETITION,
+                    PermissionTarget.PROGRAMME_EVENT,
+                ],
+            },
+            props: true,
+            component: () => import("@/views/schedule/ScheduleView.vue"),
+        },
         // Program Events
         {
             path: "/:eventId(\\d+)/program",

@@ -1,6 +1,6 @@
 """Test compos for kompomaatti"""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 # Compos for the active event (2026)
@@ -238,4 +238,17 @@ compos_2021: list[dict[str, Any]] = [
 ]
 
 # All compos
-compos = compos_2026 + compos_2024 + compos_2023 + compos_2021
+_SHIFT_2027 = timedelta(weeks=53)
+compos_2027: list[dict[str, Any]] = [
+    {
+        **compo,
+        "event_pk": 27,  # Instanssi 2027
+        **{
+            key: compo[key] + _SHIFT_2027
+            for key in ("adding_end", "editing_end", "compo_start", "voting_end")
+        },
+    }
+    for compo in compos_2026
+]
+
+compos = compos_2027 + compos_2026 + compos_2024 + compos_2023 + compos_2021

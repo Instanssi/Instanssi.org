@@ -1,6 +1,6 @@
 """Test competitions for kompomaatti"""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 competitions: list[dict[str, Any]] = [
@@ -51,6 +51,16 @@ Kaikki käyttävät samaa platformia ja versiota.</p>
         "active": True,
         "hide_from_archive": False,
     },
+]
+
+competitions += [
+    {
+        **competition,
+        "event_pk": 27,  # Instanssi 2027
+        **{key: competition[key] + timedelta(weeks=53) for key in ("participation_end", "start", "end")},
+    }
+    for competition in competitions
+    if competition["event_pk"] == 25
 ]
 
 competition_participations: list[dict[str, Any]] = [

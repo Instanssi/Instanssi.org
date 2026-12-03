@@ -49,7 +49,8 @@ export type NavigationLink = {
     icon: IconDefinition;
     to?: string;
     children?: NavigationLink[];
-    requirePerm?: PermissionTarget;
+    /** Shown when the user can view this, or any one of these. */
+    requirePerm?: PermissionTarget | PermissionTarget[];
     noEventId?: boolean;
 };
 export type NavigationLinks = NavigationLink[];
@@ -62,7 +63,7 @@ const { event } = toRefs(props);
 
 function isVisible(item: NavigationLink): boolean {
     return (
-        (!item.requirePerm || authService.canView(item.requirePerm)) &&
+        (!item.requirePerm || [item.requirePerm].flat().some((p) => authService.canView(p))) &&
         (!!item.noEventId || !!event.value)
     );
 }

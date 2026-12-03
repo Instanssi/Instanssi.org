@@ -590,11 +590,13 @@ const router = createRouter({
 
 router.beforeEach((to) => {
     const requireAuth = (to.meta?.requireAuth ?? false) as boolean;
-    const viewPerm = to.meta?.requireViewPermission as PermissionTarget | undefined;
+    // One permission, or a list of which any one is enough
+    const viewPerm = to.meta?.requireViewPermission as
+        PermissionTarget | PermissionTarget[] | undefined;
     if (requireAuth && !authService.isLoggedIn()) {
         console.debug("Not logged in, redirecting to login page.");
         return { name: "login" };
-    } else if (viewPerm && !authService.canView(viewPerm)) {
+    } else if (viewPerm && ![viewPerm].flat().some((perm) => authService.canView(perm))) {
         console.debug("No permissions to view, redirecting to index page.");
         return { name: "index" };
     } else if (to.name === "login" && authService.isLoggedIn()) {

@@ -165,6 +165,9 @@ import type {
     AdminEventProgramEventsRetrieveResponses,
     AdminEventProgramEventsUpdateData,
     AdminEventProgramEventsUpdateResponses,
+    AdminEventSchedulePartialUpdateData,
+    AdminEventSchedulePartialUpdateErrors,
+    AdminEventSchedulePartialUpdateResponses,
     AdminEventsCreateData,
     AdminEventsCreateResponses,
     AdminEventsDestroyData,
@@ -2390,6 +2393,39 @@ export const adminEventProgramEventsImportCreate = <ThrowOnError extends boolean
             },
         ],
         url: "/api/v2/admin/event/{event_pk}/program/events/import/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers,
+        },
+    });
+
+/**
+ * Change schedule times
+ *
+ * Changes the times of the given compos, competitions and program events of the event. Only the times given for each item are changed, and `expected` gives the current value of each of them as the client saw it. If any item has been changed by someone else since, nothing is saved and the response is 409 with the current times of those items. A time that already has its new value (e.g. when retrying a save) is not a conflict. Either every change is saved or, if any item is not found in the event or has been changed by someone else, none is. Requires the change permission of each kind of item in the request. The order of the times is not checked.
+ */
+export const adminEventSchedulePartialUpdate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventSchedulePartialUpdateData, ThrowOnError>
+): RequestResult<
+    AdminEventSchedulePartialUpdateResponses,
+    AdminEventSchedulePartialUpdateErrors,
+    ThrowOnError
+> =>
+    (options.client ?? client).patch<
+        AdminEventSchedulePartialUpdateResponses,
+        AdminEventSchedulePartialUpdateErrors,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/schedule/",
         ...options,
         headers: {
             "Content-Type": "application/json",

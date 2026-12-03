@@ -26,6 +26,7 @@ groups: list[dict[str, Any]] = [
             "kompomaatti.view_event",
             *[f"kompomaatti.*_{model}" for model in _COMPO_MODELS],
             "arkisto.view_*",
+            "ext_programme.view_programmeevent",
         ],
     },
     {
@@ -34,12 +35,22 @@ groups: list[dict[str, Any]] = [
     },
     {
         "name": "Programme editors",
-        "permissions": ["kompomaatti.view_event", "ext_programme.*", "ext_blog.*", "admin_upload.*"],
+        "permissions": [
+            "kompomaatti.view_event",
+            "kompomaatti.view_compo",
+            "kompomaatti.view_competition",
+            "ext_programme.*",
+            "ext_blog.*",
+            "admin_upload.*",
+        ],
     },
     {
         "name": "Infodesk",
         "permissions": [
             "kompomaatti.view_event",
+            "kompomaatti.view_compo",
+            "kompomaatti.view_competition",
+            "ext_programme.view_programmeevent",
             "infodesk.*_infodeskaccess",
             "store.view_storeitem",
             "store.view_storeitemvariant",

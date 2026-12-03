@@ -41,16 +41,12 @@ export function setLocale(locale: SupportedLocale): void {
 
 // Add timezone to datetime formats so Vue I18n's d() function displays times in Helsinki
 const baseDatetimeFormats = enLocale["datetimeFormats"] as DateTimeFormatOptions;
-const datetimeFormatsWithTimezone: DateTimeFormatOptions = {
-    short: {
-        ...baseDatetimeFormats.short,
-        timeZone: ADMIN_TIMEZONE,
-    },
-    long: {
-        ...baseDatetimeFormats.long,
-        timeZone: ADMIN_TIMEZONE,
-    },
-};
+const datetimeFormatsWithTimezone: DateTimeFormatOptions = Object.fromEntries(
+    Object.entries(baseDatetimeFormats).map(([name, format]) => [
+        name,
+        { ...format, timeZone: ADMIN_TIMEZONE },
+    ])
+);
 
 export const i18n = createI18n({
     legacy: false,

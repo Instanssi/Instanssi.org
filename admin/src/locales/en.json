@@ -13,6 +13,20 @@
       "hour": "numeric",
       "minute": "numeric",
       "hour12": false
+    },
+    "weekdayTime": {
+      "weekday": "short",
+      "hour": "2-digit",
+      "minute": "2-digit",
+      "hour12": false
+    },
+    "dayTime": {
+      "weekday": "short",
+      "day": "numeric",
+      "month": "numeric",
+      "hour": "2-digit",
+      "minute": "2-digit",
+      "hour12": false
     }
   },
   "translations": {

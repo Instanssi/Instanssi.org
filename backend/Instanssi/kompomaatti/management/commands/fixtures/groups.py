@@ -1,0 +1,48 @@
+"""Permissions are `app_label.codename` patterns in fnmatch syntax."""
+
+from typing import Any
+
+_COMPO_MODELS = [
+    "compo",
+    "entry",
+    "alternateentryfile",
+    "competition",
+    "competitionparticipation",
+    "vote",
+    "votegroup",
+    "ticketvotecode",
+    "votecoderequest",
+    "livevotingstate",
+]
+
+groups: list[dict[str, Any]] = [
+    {
+        "name": "Viewers",
+        "permissions": ["*.view_*"],
+    },
+    {
+        "name": "Compo organizers",
+        "permissions": [
+            "kompomaatti.view_event",
+            *[f"kompomaatti.*_{model}" for model in _COMPO_MODELS],
+            "arkisto.view_*",
+        ],
+    },
+    {
+        "name": "Store managers",
+        "permissions": ["kompomaatti.view_event", "store.*"],
+    },
+    {
+        "name": "Programme editors",
+        "permissions": ["kompomaatti.view_event", "ext_programme.*", "ext_blog.*", "admin_upload.*"],
+    },
+    {
+        "name": "Infodesk",
+        "permissions": [
+            "kompomaatti.view_event",
+            "infodesk.*_infodeskaccess",
+            "store.view_storetransaction",
+            "store.view_transactionitem",
+        ],
+    },
+]

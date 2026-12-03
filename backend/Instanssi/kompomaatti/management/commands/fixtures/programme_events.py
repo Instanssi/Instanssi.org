@@ -268,3 +268,79 @@ programme_events: list[dict[str, Any]] = [
         "icon2_original": "image",
     },
 ]
+
+
+def _programme_2027(
+    title: str, start: datetime, end: datetime | None, place: str, **extra: Any
+) -> dict[str, Any]:
+    return {
+        "event_pk": 27,
+        "title": title,
+        "start": start,
+        "end": end,
+        "description": "",
+        "presenters": "",
+        "presenters_titles": "",
+        "place": place,
+        "event_type": 0,  # Simple
+        "active": True,
+        "email": "",
+        "home_url": "",
+        "twitter_url": "",
+        "github_url": "",
+        "facebook_url": "",
+        "linkedin_url": "",
+        "wiki_url": "",
+        "icon_original": None,
+        "icon2_original": None,
+        **extra,
+    }
+
+
+def _utc(day: int, hour: int, minute: int = 0) -> datetime:
+    return datetime(2027, 3, day, hour, minute, 0, tzinfo=timezone.utc)
+
+
+programme_events += [
+    _programme_2027("Doors open", _utc(4, 14), None, "Main entrance"),
+    _programme_2027("Opening ceremony", _utc(4, 16), _utc(4, 16, 30), "Main stage"),
+    _programme_2027(
+        "Shader coding workshop",
+        _utc(4, 17),
+        _utc(4, 19),
+        "Workshop room",
+        event_type=1,  # Detailed
+        description="Learn to write fragment shaders from scratch. Bring your own laptop!",
+        presenters="Shader Wizard",
+        presenters_titles="Graphics programmer",
+        icon_original="image",
+    ),
+    _programme_2027("Sauna opens", _utc(4, 18), _utc(4, 22), "Sauna"),
+    _programme_2027(
+        "Tracker music 101",
+        _utc(5, 12),
+        _utc(5, 13, 30),
+        "Workshop room",
+        event_type=1,  # Detailed
+        description="An introduction to making music with trackers.",
+        presenters="Chip Tuner",
+        presenters_titles="Musician",
+    ),
+    _programme_2027("Live DJ set", _utc(5, 21), _utc(5, 23, 30), "Main stage"),
+    _programme_2027("Pizza delivery", _utc(6, 10), None, "Lobby"),
+    _programme_2027(
+        "Demoscene history seminar",
+        _utc(6, 12),
+        _utc(6, 14),
+        "Main stage",
+        event_type=1,  # Detailed
+        description="Forty years of the demoscene in two hours.",
+        presenters="Old Timer",
+        presenters_titles="Scener since 1987",
+        home_url="https://example.com",
+    ),
+    _programme_2027("Prize ceremony", _utc(6, 20), _utc(6, 21), "Main stage"),
+    _programme_2027("Cancelled talk", _utc(6, 15), _utc(6, 16), "Workshop room", active=False),
+    _programme_2027("Closing ceremony", _utc(7, 10), _utc(7, 10, 30), "Main stage"),
+    _programme_2027("Doors close", _utc(7, 12), None, "Main entrance"),
+]

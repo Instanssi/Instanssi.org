@@ -24,6 +24,7 @@ from Instanssi.api.v2.viewsets.admin.kompomaatti.vote_code_requests import (
     VoteCodeRequestViewSet,
 )
 from Instanssi.api.v2.viewsets.admin.program import ProgramEventViewSet
+from Instanssi.api.v2.viewsets.admin.schedule import ScheduleView
 from Instanssi.api.v2.viewsets.admin.store.receipts import ReceiptViewSet
 from Instanssi.api.v2.viewsets.admin.store.store_item_variants import (
     StoreItemVariantViewSet,
@@ -97,4 +98,5 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("event/<int:event_pk>/program/", include(program_router.urls)),
     path("event/<int:event_pk>/arkisto/", include(arkisto_router.urls)),
     path("event/<int:event_pk>/uploads/", include(uploads_router.urls)),
+    path("event/<int:event_pk>/schedule/", ScheduleView.as_view(), name="admin_schedule"),
 ]

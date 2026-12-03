@@ -9,7 +9,8 @@
             density="compact"
             variant="outlined"
             hide-details
-            style="max-width: 100px"
+            style="max-width: 140px"
+            data-test="refresh-interval"
         />
     </div>
 </template>
@@ -17,6 +18,10 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+
+const props = withDefaults(defineProps<{ defaultInterval?: number }>(), {
+    defaultInterval: 5 * 60 * 1000,
+});
 
 const emit = defineEmits<{
     refresh: [];
@@ -30,13 +35,16 @@ const intervalOptions = [
     { title: "1m", value: 60 * 1000 },
     { title: "5m", value: 5 * 60 * 1000 },
     { title: "15m", value: 15 * 60 * 1000 },
+    { title: t("RefreshControl.off"), value: 0 },
 ];
 
-const interval = ref(5 * 60 * 1000); // Default 5 minutes
+const interval = ref(props.defaultInterval);
 const lastRefreshTime = ref<Date | null>(null);
 let refreshTimer: ReturnType<typeof setInterval> | null = null;
 
+/** Refresh, unless the page is hidden: it refreshes when it is shown again (see below). */
 function triggerRefresh() {
+    if (document.hidden) return;
     lastRefreshTime.value = new Date();
     emit("refresh");
 }
@@ -45,7 +53,13 @@ function startTimer() {
     if (refreshTimer) {
         clearInterval(refreshTimer);
     }
-    refreshTimer = setInterval(triggerRefresh, interval.value);
+    refreshTimer = interval.value > 0 ? setInterval(triggerRefresh, interval.value) : null;
+}
+
+function onVisibilityChange() {
+    if (interval.value > 0) {
+        triggerRefresh();
+    }
 }
 
 watch(interval, startTimer);
@@ -53,9 +67,11 @@ watch(interval, startTimer);
 onMounted(() => {
     triggerRefresh();
     startTimer();
+    document.addEventListener("visibilitychange", onVisibilityChange);
 });
 
 onUnmounted(() => {
+    document.removeEventListener("visibilitychange", onVisibilityChange);
     if (refreshTimer) {
         clearInterval(refreshTimer);
         refreshTimer = null;

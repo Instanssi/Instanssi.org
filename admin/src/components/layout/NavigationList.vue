@@ -1,6 +1,6 @@
 <template>
     <v-list density="compact" open-strategy="multiple" nav>
-        <template v-for="item in filterLinks(items)">
+        <template v-for="item in visibleItems">
             <v-list-group v-if="item.children" :key="`group-${item.title}`">
                 <template #activator="{ props }">
                     <v-list-item v-bind="props" :title="item.title">
@@ -10,7 +10,7 @@
                     </v-list-item>
                 </template>
                 <v-list-item
-                    v-for="child in filterLinks(item.children)"
+                    v-for="child in item.children"
                     :key="`${item.title}-${child.title}`"
                     :title="child.title"
                     :to="navigateTo(child)"
@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { toRefs } from "vue";
+import { computed, toRefs } from "vue";
 import { type RouteLocationRaw } from "vue-router";
 
 import { PermissionTarget, useAuth } from "@/services/auth";
@@ -60,11 +60,23 @@ const emit = defineEmits<{ navigate: [] }>();
 const authService = useAuth();
 const { event } = toRefs(props);
 
-function filterLinks(items: NavigationLinks): NavigationLinks {
-    return items
-        .filter((m) => !m.requirePerm || authService.canView(m.requirePerm))
-        .filter((m) => !!m.noEventId || !!event.value);
+function isVisible(item: NavigationLink): boolean {
+    return (
+        (!item.requirePerm || authService.canView(item.requirePerm)) &&
+        (!!item.noEventId || !!event.value)
+    );
 }
+
+/** The links the user can see. A group is left out when none of its links can be seen. */
+function filterLinks(items: NavigationLinks): NavigationLinks {
+    return items.filter(isVisible).flatMap((item) => {
+        if (!item.children) return [item];
+        const children = filterLinks(item.children);
+        return children.length > 0 ? [{ ...item, children }] : [];
+    });
+}
+
+const visibleItems = computed(() => filterLinks(props.items));
 
 function navigateTo(item: NavigationLink): RouteLocationRaw | undefined {
     if (!item.to) return;

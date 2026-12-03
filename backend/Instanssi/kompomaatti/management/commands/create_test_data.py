@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from fnmatch import fnmatchcase
 from pathlib import Path
 from secrets import token_hex
 from typing import Any
 
 from allauth.account.models import EmailAddress
 from django.conf import settings
+from django.contrib.auth.models import Group, Permission
 from django.core.files import File
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError, transaction
@@ -49,6 +51,7 @@ from .fixtures.files import (
     get_random_tshirt_product_image_filename,
     get_random_video_filename,
 )
+from .fixtures.groups import groups
 from .fixtures.programme_events import programme_events
 from .fixtures.store_items import store_item_variants, store_items
 from .fixtures.store_transactions import (
@@ -73,6 +76,7 @@ class Command(BaseCommand):
     def __init__(self) -> None:
         super().__init__()
         self.created_users: dict[Any, User] = {}
+        self.created_groups: dict[str, Group] = {}
         self.created_events: dict[Any, Event] = {}
         self.created_compos: dict[Any, Compo] = {}
         self.created_entries: dict[Any, Entry] = {}
@@ -83,6 +87,27 @@ class Command(BaseCommand):
         self.created_transaction_items: dict[Any, dict[Any, list[TransactionItem]]] = {}
         self.created_video_categories: dict[Any, OtherVideoCategory] = {}
 
+    def setup_groups(self) -> None:
+        """Create permission groups, and set their permissions to match the fixture"""
+        self.stdout.write("Creating groups...")
+        all_permissions = list(Permission.objects.select_related("content_type"))
+        for group_data in groups:
+            permissions: list[Permission] = []
+            for pattern in group_data["permissions"]:
+                matched = [
+                    perm
+                    for perm in all_permissions
+                    if fnmatchcase(f"{perm.content_type.app_label}.{perm.codename}", pattern)
+                ]
+                if not matched:
+                    raise ValueError(f"Permission pattern {pattern!r} matches no permissions")
+                permissions.extend(matched)
+            group, created = Group.objects.get_or_create(name=group_data["name"])
+            group.permissions.set(permissions)
+            self.created_groups[group.name] = group
+            action = "Created" if created else "Updated"
+            self.stdout.write(f"  {action} group: {group.name} ({len(set(permissions))} permissions)")
+
     def setup_users(self) -> None:
         """Create test users - password is same as username"""
         self.stdout.write("Creating users...")
@@ -90,7 +115,9 @@ class Command(BaseCommand):
             username = user_data["username"]
             if User.objects.filter(username=username).exists():
                 self.stdout.write(f"  User {username} already exists, skipping...")
-                self.created_users[username] = User.objects.get(username=username)
+                user = User.objects.get(username=username)
+                self.created_users[username] = user
+                self.add_to_groups(user, user_data.get("groups", []))
                 continue
 
             user = User.objects.create_user(
@@ -104,7 +131,12 @@ class Command(BaseCommand):
                 otherinfo=user_data.get("otherinfo", ""),
             )
             self.created_users[username] = user
+            self.add_to_groups(user, user_data.get("groups", []))
             self.stdout.write(f"  Created user: {username} (password: {username})")
+
+    def add_to_groups(self, user: User, group_names: list[str]) -> None:
+        for name in group_names:
+            user.groups.add(self.created_groups[name])
 
     def setup_email_addresses(self) -> None:
         """Create verified EmailAddress records for all test users (django-allauth)"""
@@ -136,6 +168,7 @@ class Command(BaseCommand):
         """Create compos"""
         self.stdout.write("Creating compos...")
         for compo_data in compos:
+            compo_data = dict(compo_data)
             event_pk = compo_data.pop("event_pk")
             event = self.created_events.get(event_pk)
             if not event:
@@ -175,6 +208,7 @@ class Command(BaseCommand):
         """Create entries"""
         self.stdout.write("Creating entries...")
         for entry_data in entries:
+            entry_data = dict(entry_data)
             compo_name = entry_data.pop("compo_name")
             compo_event_pk = entry_data.pop("compo_event_pk")
             user_username = entry_data.pop("user_username")
@@ -278,6 +312,7 @@ class Command(BaseCommand):
         """Create competitions"""
         self.stdout.write("Creating competitions...")
         for comp_data in competitions:
+            comp_data = dict(comp_data)
             event_pk = comp_data.pop("event_pk")
             event = self.created_events.get(event_pk)
 
@@ -301,6 +336,7 @@ class Command(BaseCommand):
         """Create competition participations"""
         self.stdout.write("Creating competition participations...")
         for part_data in competition_participations:
+            part_data = dict(part_data)
             comp_name = part_data.pop("competition_name")
             comp_event_pk = part_data.pop("competition_event_pk")
             user_username = part_data.pop("user_username")
@@ -323,6 +359,7 @@ class Command(BaseCommand):
         """Create vote code requests"""
         self.stdout.write("Creating vote code requests...")
         for req_data in vote_code_requests:
+            req_data = dict(req_data)
             event_pk = req_data.pop("event_pk")
             user_username = req_data.pop("user_username")
 
@@ -344,6 +381,7 @@ class Command(BaseCommand):
         """Create blog entries"""
         self.stdout.write("Creating blog entries...")
         for blog_data in blog_entries:
+            blog_data = dict(blog_data)
             event_pk = blog_data.pop("event_pk")
             user_username = blog_data.pop("user_username")
 
@@ -367,6 +405,7 @@ class Command(BaseCommand):
         """Create store items"""
         self.stdout.write("Creating store items...")
         for item_data in store_items:
+            item_data = dict(item_data)
             event_pk = item_data.pop("event_pk")
             imagefile_type = item_data.pop("imagefile_type", None)
             event = self.created_events.get(event_pk)
@@ -421,6 +460,7 @@ class Command(BaseCommand):
         """Create store transactions"""
         self.stdout.write("Creating store transactions...")
         for trans_data in store_transactions:
+            trans_data = dict(trans_data)
             transaction_id = trans_data.pop("transaction_id")
             event_pk = trans_data.pop("event_pk")
             user_username = trans_data.pop("user_username")
@@ -793,6 +833,7 @@ class Command(BaseCommand):
 
         try:
             with transaction.atomic():
+                self.setup_groups()
                 self.setup_users()
                 self.setup_email_addresses()
                 self.setup_events()
@@ -817,11 +858,14 @@ class Command(BaseCommand):
 
                 self.stdout.write(self.style.SUCCESS("\nData loading complete!"))
                 self.stdout.write("\nTest user credentials (password = username):")
-                self.stdout.write("  admin / admin")
-                self.stdout.write("  testuser1 / testuser1")
-                self.stdout.write("  testuser2 / testuser2")
-                self.stdout.write("  voter1 / voter1")
-                self.stdout.write("  voter2 / voter2")
+                for user_data in users:
+                    if user_data["is_superuser"]:
+                        role = "superuser"
+                    elif user_data["is_staff"]:
+                        role = ", ".join(user_data.get("groups", [])) or "staff, no permissions"
+                    else:
+                        role = "regular user"
+                    self.stdout.write(f"  {user_data['username']} / {user_data['username']} ({role})")
 
         except IntegrityError as e:
             self.stderr.write(f"Error loading test data: {e}")

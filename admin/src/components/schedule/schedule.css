@@ -1,0 +1,328 @@
+/*
+ * Styles of the schedule timeline, shared by its components and the legend of the schedule
+ * view. Not scoped, since the parts style each other (a dragging timeline changes how its
+ * rows look); every class starts with "schedule-" to keep them apart from the rest of the app.
+ */
+
+.schedule-scroller {
+    position: relative;
+    overflow: auto;
+    max-height: calc(100vh - 260px);
+    min-height: 200px;
+    border-radius: 4px;
+    background: rgb(var(--v-theme-surface));
+    user-select: none;
+}
+
+.schedule-scroller.dragging {
+    cursor: grabbing;
+}
+
+.schedule-content {
+    position: relative;
+    min-width: 100%;
+}
+
+.schedule-header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: rgb(var(--v-theme-surface));
+}
+
+.schedule-row {
+    display: flex;
+    height: 32px;
+    border-bottom: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.schedule-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    flex: 0 0 220px;
+    width: 220px;
+    padding: 0 12px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    line-height: 32px;
+    text-align: left;
+    background: rgb(var(--v-theme-surface));
+    border-right: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.schedule-item-label:hover,
+.schedule-section-label:hover {
+    text-decoration: underline;
+}
+
+.schedule-section .schedule-label {
+    font-weight: bold;
+}
+
+.schedule-section {
+    background: rgba(var(--v-theme-on-surface), 0.04);
+}
+
+.schedule-track {
+    position: relative;
+    flex: 0 0 auto;
+    height: 100%;
+}
+
+.schedule-item .schedule-track,
+.schedule-section .schedule-track {
+    background-image: linear-gradient(
+        to right,
+        rgba(var(--v-border-color), 0.06) 1px,
+        transparent 1px
+    );
+}
+
+.schedule-days .schedule-track,
+.schedule-hours .schedule-track {
+    overflow: hidden;
+}
+
+.schedule-day {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+.schedule-day-text {
+    position: sticky;
+    left: 228px;
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
+    padding: 0 8px;
+    line-height: 32px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.schedule-hour {
+    position: absolute;
+    top: 0;
+    padding-left: 3px;
+    font-size: 0.75rem;
+    line-height: 32px;
+    border-left: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+    color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+
+.schedule-item.inactive .schedule-segment,
+.schedule-item.inactive .schedule-marker {
+    opacity: 0.45;
+}
+
+/* Highlight the row under the pointer, and the row being dragged even when the pointer leaves
+   it. The track is transparent, so the row's tint shows through it; the sticky label needs an
+   opaque background, so its tint is layered over the surface colour. */
+.schedule-item:hover,
+.schedule-item.drag-row {
+    background-color: rgba(var(--v-theme-primary), 0.12);
+}
+
+.schedule-item:hover .schedule-label,
+.schedule-item.drag-row .schedule-label {
+    background-image: linear-gradient(
+        rgba(var(--v-theme-primary), 0.12),
+        rgba(var(--v-theme-primary), 0.12)
+    );
+}
+
+/* While dragging, only the dragged row stays highlighted. */
+.schedule-scroller.dragging .schedule-item:not(.drag-row):hover {
+    background-color: transparent;
+}
+
+.schedule-scroller.dragging .schedule-item:not(.drag-row):hover .schedule-label {
+    background-image: none;
+}
+
+.schedule-item.changed .schedule-item-label {
+    font-weight: bold;
+}
+
+.schedule-changed-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    vertical-align: middle;
+    background: rgb(var(--v-theme-warning));
+}
+
+.schedule-item.inactive .schedule-item-label {
+    color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+    font-style: italic;
+}
+
+.schedule-segment {
+    position: absolute;
+    z-index: 1;
+    top: 7px;
+    height: 18px;
+    border-radius: 3px;
+}
+
+.schedule-segment.open {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    mask-image: linear-gradient(to right, transparent, black 60%);
+}
+
+.schedule-segment.editable {
+    cursor: grab;
+    /* Dragging on a touch screen moves the item rather than scrolls the timeline. */
+    touch-action: none;
+}
+
+.schedule-marker {
+    position: absolute;
+    top: 9px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    transform: rotate(45deg);
+    border: 2px solid rgb(var(--v-theme-surface));
+    z-index: 1;
+}
+
+.schedule-marker.editable {
+    cursor: ew-resize;
+    /* Dragging on a touch screen moves the item rather than scrolls the timeline. */
+    touch-action: none;
+}
+
+.schedule-handle {
+    position: absolute;
+    touch-action: none;
+    top: 5px;
+    width: 10px;
+    height: 22px;
+    margin-left: -5px;
+    cursor: ew-resize;
+    z-index: 2;
+}
+
+.schedule-handle::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    border-radius: 1px;
+    background: rgba(var(--v-theme-on-surface), 0.5);
+    opacity: 0;
+}
+
+.schedule-row:hover .schedule-handle::after {
+    opacity: 1;
+}
+
+.schedule-style-adding,
+.schedule-style-participation {
+    background: rgb(var(--v-theme-info));
+}
+
+.schedule-style-editing {
+    background: rgb(var(--v-theme-warning));
+}
+
+.schedule-style-voting {
+    background: rgb(var(--v-theme-success));
+}
+
+.schedule-style-compo {
+    background: rgb(var(--v-theme-error));
+}
+
+.schedule-style-competition {
+    background: rgb(var(--v-theme-primary));
+}
+
+.schedule-style-program {
+    background: rgb(var(--v-theme-secondary));
+}
+
+.schedule-span {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: rgba(var(--v-theme-primary), 0.1);
+    border-left: 1px dashed rgba(var(--v-theme-primary), 0.7);
+    border-right: 1px dashed rgba(var(--v-theme-primary), 0.7);
+}
+
+.schedule-span.point {
+    border-right: none;
+}
+
+.schedule-span-header {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    background: rgba(var(--v-theme-primary), 0.15);
+    border-left: 1px solid rgb(var(--v-theme-primary));
+    border-right: 1px solid rgb(var(--v-theme-primary));
+}
+
+.schedule-span-header.point {
+    border-right: none;
+}
+
+.schedule-span-time {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    line-height: 20px;
+    margin-top: 6px;
+    white-space: nowrap;
+    background: rgb(var(--v-theme-primary));
+    color: rgb(var(--v-theme-on-primary));
+}
+
+.schedule-day-line,
+.schedule-now-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.schedule-day-line {
+    border-left: 1px solid rgba(var(--v-border-color), 0.3);
+}
+
+.schedule-now-line {
+    border-left: 2px solid rgb(var(--v-theme-error));
+}
+
+.schedule-drag-label {
+    position: fixed;
+    z-index: 10;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    pointer-events: none;
+    background: rgb(var(--v-theme-on-surface));
+    color: rgb(var(--v-theme-surface));
+}

@@ -213,6 +213,32 @@ export type CompetitionRequest = {
     hide_from_archive?: boolean;
 };
 
+export type CompetitionTimes = {
+    readonly id: number;
+    /**
+     * Participation deadline
+     */
+    readonly participation_end: string;
+    /**
+     * Competition start
+     */
+    readonly start: string;
+    /**
+     * Competition end
+     */
+    readonly end: string | null;
+};
+
+/**
+ * New times of one competition. Only the given times are changed.
+ */
+export type CompetitionTimesUpdateRequest = {
+    id: number;
+    participation_end?: string;
+    start?: string;
+    end?: string | null;
+};
+
 /**
  * Staff serializer for compos.
  */
@@ -452,6 +478,37 @@ export type CompoRequest = {
      * Thumbnail settings
      */
     thumbnail_pref?: ThumbnailPrefEnum;
+};
+
+export type CompoTimes = {
+    readonly id: number;
+    /**
+     * Entry adding deadline
+     */
+    readonly adding_end: string;
+    /**
+     * Entry editing deadline
+     */
+    readonly editing_end: string;
+    /**
+     * Compo start time
+     */
+    readonly compo_start: string;
+    /**
+     * Voting end time
+     */
+    readonly voting_end: string;
+};
+
+/**
+ * New times of one compo. Only the given times are changed.
+ */
+export type CompoTimesUpdateRequest = {
+    id: number;
+    adding_end?: string;
+    editing_end?: string;
+    compo_start?: string;
+    voting_end?: string;
 };
 
 /**
@@ -1783,6 +1840,15 @@ export type PatchedReceiptRequest = {
 };
 
 /**
+ * Request body for changing the times of several schedule items at once.
+ */
+export type PatchedScheduleUpdateRequest = {
+    compos?: Array<CompoTimesUpdateRequest>;
+    competitions?: Array<CompetitionTimesUpdateRequest>;
+    program_events?: Array<ProgramEventTimesUpdateRequest>;
+};
+
+/**
  * Staff serializer for StoreItem model.
  */
 export type PatchedStoreItemRequest = {
@@ -2130,6 +2196,21 @@ export type ProgramEventRequest = {
     wiki_url?: string | string;
     event_type?: EventTypeEnum;
     active?: boolean;
+};
+
+export type ProgramEventTimes = {
+    readonly id: number;
+    readonly start: string;
+    readonly end: string | null;
+};
+
+/**
+ * New times of one program event. Only the given times are changed.
+ */
+export type ProgramEventTimesUpdateRequest = {
+    id: number;
+    start?: string;
+    end?: string | null;
 };
 
 /**
@@ -2560,6 +2641,15 @@ export type ReorderEntriesOk = {
 export type ReorderEntriesRequestRequest = {
     compo: number;
     entry_ids: Array<number>;
+};
+
+/**
+ * Times of the schedule items that were changed, after the change.
+ */
+export type Schedule = {
+    compos: Array<CompoTimes>;
+    competitions: Array<CompetitionTimes>;
+    program_events: Array<ProgramEventTimes>;
 };
 
 /**
@@ -4140,6 +4230,15 @@ export type ReceiptWritable = {
      * Receipt content
      */
     content?: string | null;
+};
+
+/**
+ * Times of the schedule items that were changed, after the change.
+ */
+export type ScheduleWritable = {
+    compos: Array<unknown>;
+    competitions: Array<unknown>;
+    program_events: Array<unknown>;
 };
 
 /**
@@ -6109,6 +6208,22 @@ export type AdminEventProgramEventsImportCreateResponses = {
 
 export type AdminEventProgramEventsImportCreateResponse =
     AdminEventProgramEventsImportCreateResponses[keyof AdminEventProgramEventsImportCreateResponses];
+
+export type AdminEventSchedulePartialUpdateData = {
+    body?: PatchedScheduleUpdateRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/schedule/";
+};
+
+export type AdminEventSchedulePartialUpdateResponses = {
+    200: Schedule;
+};
+
+export type AdminEventSchedulePartialUpdateResponse =
+    AdminEventSchedulePartialUpdateResponses[keyof AdminEventSchedulePartialUpdateResponses];
 
 export type AdminEventStoreItemVariantsListData = {
     body?: never;

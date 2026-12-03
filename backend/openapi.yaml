@@ -2696,6 +2696,38 @@ paths:
                 items:
                   $ref: '#/components/schemas/ProgramEvent'
           description: ''
+  /api/v2/admin/event/{event_pk}/schedule/:
+    patch:
+      operationId: admin_event_schedule_partial_update
+      description: Changes the times of the given compos, competitions and program
+        events of the event. Only the times given for each item are changed. Either
+        every change is saved or, if any item is not found in the event, none is.
+        Requires the change permission of each kind of item in the request. The order
+        of the times is not checked.
+      summary: Change schedule times
+      parameters:
+      - in: path
+        name: event_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleUpdateRequest'
+      security:
+      - knoxApiToken: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+          description: ''
   /api/v2/admin/event/{event_pk}/store/item_variants/:
     get:
       operationId: admin_event_store_item_variants_list
@@ -7142,6 +7174,51 @@ components:
       - participation_end
       - score_type
       - start
+    CompetitionTimes:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        participation_end:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Participation deadline
+        start:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Competition start
+        end:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Competition end
+      required:
+      - end
+      - id
+      - participation_end
+      - start
+    CompetitionTimesUpdateRequest:
+      type: object
+      description: New times of one competition. Only the given times are changed.
+      properties:
+        id:
+          type: integer
+        participation_end:
+          type: string
+          format: date-time
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
     Compo:
       type: object
       description: Staff serializer for compos.
@@ -7542,6 +7619,58 @@ components:
       - editing_end
       - name
       - voting_end
+    CompoTimes:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        adding_end:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Entry adding deadline
+        editing_end:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Entry editing deadline
+        compo_start:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Compo start time
+        voting_end:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Voting end time
+      required:
+      - adding_end
+      - compo_start
+      - editing_end
+      - id
+      - voting_end
+    CompoTimesUpdateRequest:
+      type: object
+      description: New times of one compo. Only the given times are changed.
+      properties:
+        id:
+          type: integer
+        adding_end:
+          type: string
+          format: date-time
+        editing_end:
+          type: string
+          format: date-time
+        compo_start:
+          type: string
+          format: date-time
+        voting_end:
+          type: string
+          format: date-time
+      required:
+      - id
     ContentType:
       type: object
       description: Serializer for content type information.
@@ -9844,6 +9973,26 @@ components:
           nullable: true
           minLength: 1
           title: Receipt content
+    PatchedScheduleUpdateRequest:
+      type: object
+      description: Request body for changing the times of several schedule items at
+        once.
+      properties:
+        compos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompoTimesUpdateRequest'
+          maxItems: 500
+        competitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompetitionTimesUpdateRequest'
+          maxItems: 500
+        program_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgramEventTimesUpdateRequest'
+          maxItems: 500
     PatchedStoreItemRequest:
       type: object
       description: Staff serializer for StoreItem model.
@@ -10392,6 +10541,40 @@ components:
       required:
       - start
       - title
+    ProgramEventTimes:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        start:
+          type: string
+          format: date-time
+          readOnly: true
+        end:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - end
+      - id
+      - start
+    ProgramEventTimesUpdateRequest:
+      type: object
+      description: New times of one program event. Only the given times are changed.
+      properties:
+        id:
+          type: integer
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - id
     PublicAlternateEntryFile:
       type: object
       description: Public read-only serializer for alternate entry files (transcoded
@@ -11309,6 +11492,26 @@ components:
       required:
       - compo
       - entry_ids
+    Schedule:
+      type: object
+      description: Times of the schedule items that were changed, after the change.
+      properties:
+        compos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompoTimes'
+        competitions:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompetitionTimes'
+        program_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProgramEventTimes'
+      required:
+      - competitions
+      - compos
+      - program_events
     ScoreSortEnum:
       enum:
       - 0

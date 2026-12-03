@@ -165,6 +165,8 @@ import type {
     AdminEventProgramEventsRetrieveResponses,
     AdminEventProgramEventsUpdateData,
     AdminEventProgramEventsUpdateResponses,
+    AdminEventSchedulePartialUpdateData,
+    AdminEventSchedulePartialUpdateResponses,
     AdminEventsCreateData,
     AdminEventsCreateResponses,
     AdminEventsDestroyData,
@@ -2390,6 +2392,35 @@ export const adminEventProgramEventsImportCreate = <ThrowOnError extends boolean
             },
         ],
         url: "/api/v2/admin/event/{event_pk}/program/events/import/",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...options.headers,
+        },
+    });
+
+/**
+ * Change schedule times
+ *
+ * Changes the times of the given compos, competitions and program events of the event. Only the times given for each item are changed. Either every change is saved or, if any item is not found in the event, none is. Requires the change permission of each kind of item in the request. The order of the times is not checked.
+ */
+export const adminEventSchedulePartialUpdate = <ThrowOnError extends boolean = false>(
+    options: Options<AdminEventSchedulePartialUpdateData, ThrowOnError>
+): RequestResult<AdminEventSchedulePartialUpdateResponses, unknown, ThrowOnError> =>
+    (options.client ?? client).patch<
+        AdminEventSchedulePartialUpdateResponses,
+        unknown,
+        ThrowOnError
+    >({
+        security: [
+            { name: "Authorization", type: "apiKey" },
+            {
+                in: "cookie",
+                name: "sessionid",
+                type: "apiKey",
+            },
+        ],
+        url: "/api/v2/admin/event/{event_pk}/schedule/",
         ...options,
         headers: {
             "Content-Type": "application/json",

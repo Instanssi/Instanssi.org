@@ -35,6 +35,7 @@ import {
     faReceipt,
     faStore,
     faTicket,
+    faTimeline,
     faTrophy,
     faUpload,
     faUsers,
@@ -58,6 +59,16 @@ const primaryLinks = computed((): NavigationLinks => [
         title: t("App.nav.dashboard"),
         icon: faDashboard,
         to: "dashboard",
+    },
+    {
+        title: t("App.nav.schedule"),
+        icon: faTimeline,
+        to: "schedule",
+        requireAnyPerm: [
+            PermissionTarget.COMPO,
+            PermissionTarget.COMPETITION,
+            PermissionTarget.PROGRAMME_EVENT,
+        ],
     },
     {
         title: t("App.nav.content"),

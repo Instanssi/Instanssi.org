@@ -1,0 +1,622 @@
+import { flushPromises, mount } from "@vue/test-utils";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
+
+import * as api from "@instanssi/api";
+import { type Compo, type Competition, type ProgramEvent, TransportError } from "@instanssi/api";
+import ScheduleTimeline, { type ScheduleSection } from "@/components/schedule/ScheduleTimeline.vue";
+import { vuetify } from "@/test/helpers/component-stubs";
+import { createMockApiError } from "@/test/helpers/form-test-utils";
+import { confirmDialogKey } from "@/symbols";
+import { HOUR_MS, type ScheduleItem, parseTime } from "@/utils/schedule";
+
+import ScheduleView from "./ScheduleView.vue";
+
+const permissions = new Set<string>();
+const routeGuards = vi.hoisted(() => ({
+    leave: [] as (() => unknown)[],
+    update: [] as (() => unknown)[],
+}));
+
+vi.mock("vue-router", () => ({
+    useRouter: () => ({ push: vi.fn() }),
+    onBeforeRouteLeave: (guard: () => unknown) => routeGuards.leave.push(guard),
+    onBeforeRouteUpdate: (guard: () => unknown) => routeGuards.update.push(guard),
+}));
+
+const mockToast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+
+vi.mock("vue-toastification", () => ({ useToast: () => mockToast }));
+
+const mockConfirm = vi.fn();
+const mockSaveModal = vi.fn();
+
+vi.mock("@/services/auth", () => ({
+    useAuth: () => ({
+        canView: (target: string) => permissions.has(`view_${target}`),
+        canChange: (target: string) => permissions.has(`change_${target}`),
+    }),
+    PermissionTarget: {
+        COMPO: "compo",
+        COMPETITION: "competition",
+        PROGRAMME_EVENT: "programmeevent",
+    },
+}));
+
+const compo = {
+    id: 3,
+    name: "Demo",
+    active: true,
+    adding_end: "2026-02-26T21:59:00Z",
+    editing_end: "2026-02-27T10:00:00Z",
+    compo_start: "2026-02-27T18:00:00Z",
+    voting_end: "2026-03-01T10:00:00Z",
+} as Compo;
+
+const competition = {
+    id: 4,
+    name: "Speedrun",
+    active: false,
+    participation_end: "2026-02-26T12:00:00Z",
+    start: "2026-02-27T14:00:00Z",
+    end: null,
+} as Competition;
+
+const programEvent = {
+    id: 5,
+    title: "Opening",
+    active: true,
+    start: "2026-02-27T13:00:00Z",
+    end: "2026-02-27T13:30:00Z",
+} as ProgramEvent;
+
+function grantAll(): void {
+    for (const target of ["compo", "competition", "programmeevent"]) {
+        permissions.add(`view_${target}`);
+        permissions.add(`change_${target}`);
+    }
+}
+
+async function mountView() {
+    const wrapper = mount(ScheduleView, {
+        props: { eventId: "1" },
+        global: {
+            plugins: [vuetify],
+            stubs: {
+                LayoutBase: { template: "<div><slot /></div>", props: ["breadcrumbs"] },
+                FontAwesomeIcon: true,
+                ScheduleSaveDialog: {
+                    name: "ScheduleSaveDialog",
+                    template: "<div />",
+                    props: ["changes", "fieldLabel"],
+                    methods: { modal: () => mockSaveModal() },
+                },
+                ScheduleItemDialog: {
+                    name: "ScheduleItemDialog",
+                    template: "<div />",
+                    props: ["modelValue", "item", "savedTimes", "editTo", "fieldLabel"],
+                },
+            },
+            provide: { [confirmDialogKey as symbol]: ref({ confirm: mockConfirm }) },
+        },
+    });
+    await flushPromises();
+    return wrapper;
+}
+
+function sectionsOf(wrapper: Awaited<ReturnType<typeof mountView>>): ScheduleSection[] {
+    return wrapper.findComponent(ScheduleTimeline).props("sections");
+}
+
+function itemOf(wrapper: Awaited<ReturnType<typeof mountView>>, kind: string): ScheduleItem {
+    return sectionsOf(wrapper).find((s) => s.kind === kind)!.items[0]!;
+}
+
+type Wrapper = Awaited<ReturnType<typeof mountView>>;
+
+function changesOf(wrapper: Wrapper) {
+    return wrapper.findComponent({ name: "ScheduleSaveDialog" }).props("changes") as {
+        item: ScheduleItem;
+        fields: { field: string }[];
+    }[];
+}
+
+async function clickSave(wrapper: Wrapper): Promise<void> {
+    await wrapper.find("[data-test='save']").trigger("click");
+    await flushPromises();
+}
+
+async function emitChange(
+    wrapper: Awaited<ReturnType<typeof mountView>>,
+    item: ScheduleItem,
+    times: (number | null)[]
+): Promise<void> {
+    wrapper.findComponent(ScheduleTimeline).vm.$emit("change", item, times);
+    await flushPromises();
+}
+
+describe("ScheduleView", () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        permissions.clear();
+        routeGuards.leave.length = 0;
+        routeGuards.update.length = 0;
+        mockSaveModal.mockResolvedValue(true);
+        mockConfirm.mockResolvedValue(true);
+        // Fresh copies: the view writes changed times into the loaded objects
+        vi.mocked(api.adminEventKompomaattiComposList).mockImplementation(
+            async () => ({ data: { count: 1, results: [structuredClone(compo)] } }) as never
+        );
+        vi.mocked(api.adminEventKompomaattiCompetitionsList).mockImplementation(
+            async () => ({ data: { count: 1, results: [structuredClone(competition)] } }) as never
+        );
+        vi.mocked(api.adminEventProgramEventsList).mockImplementation(
+            async () => ({ data: { count: 1, results: [structuredClone(programEvent)] } }) as never
+        );
+    });
+
+    describe("loading", () => {
+        it("loads compos, competitions and program events of the event", async () => {
+            // Arrange
+            grantAll();
+
+            // Act
+            const wrapper = await mountView();
+
+            // Assert
+            const request = { path: { event_pk: 1 }, query: { limit: 1000 } };
+            expect(api.adminEventKompomaattiComposList).toHaveBeenCalledWith(request);
+            expect(api.adminEventKompomaattiCompetitionsList).toHaveBeenCalledWith(request);
+            expect(api.adminEventProgramEventsList).toHaveBeenCalledWith(request);
+            expect(sectionsOf(wrapper).map((s) => [s.kind, s.items.length, s.editable])).toEqual([
+                ["compo", 1, true],
+                ["competition", 1, true],
+                ["program", 1, true],
+            ]);
+        });
+
+        it("shows only the types the user can view, read-only without change permission", async () => {
+            permissions.add("view_compo");
+            permissions.add("view_programmeevent");
+            permissions.add("change_programmeevent");
+
+            const wrapper = await mountView();
+
+            expect(api.adminEventKompomaattiCompetitionsList).not.toHaveBeenCalled();
+            expect(sectionsOf(wrapper).map((s) => [s.kind, s.editable])).toEqual([
+                ["compo", false],
+                ["program", true],
+            ]);
+        });
+
+        it("has no save or undo buttons without change permissions", async () => {
+            permissions.add("view_compo");
+
+            const wrapper = await mountView();
+
+            expect(wrapper.find("[data-test='save']").exists()).toBe(false);
+            expect(wrapper.find("[data-test='undo']").exists()).toBe(false);
+        });
+
+        it("shows only the latest event when loads finish out of order", async () => {
+            // Arrange: the first load (event 1) finishes after the second one (event 2)
+            grantAll();
+            let finishFirst: () => void = () => {};
+            vi.mocked(api.adminEventKompomaattiComposList)
+                .mockImplementationOnce(
+                    (() =>
+                        new Promise((resolve) => {
+                            finishFirst = () =>
+                                resolve({
+                                    data: { count: 1, results: [structuredClone(compo)] },
+                                });
+                        })) as never
+                )
+                .mockImplementationOnce(
+                    async () =>
+                        ({
+                            data: { count: 1, results: [{ ...structuredClone(compo), id: 9 }] },
+                        }) as never
+                );
+            const wrapper = mount(ScheduleView, {
+                props: { eventId: "1" },
+                global: {
+                    plugins: [vuetify],
+                    stubs: {
+                        LayoutBase: { template: "<div><slot /></div>", props: ["breadcrumbs"] },
+                        FontAwesomeIcon: true,
+                        ScheduleSaveDialog: true,
+                    },
+                    provide: { [confirmDialogKey as symbol]: ref({ confirm: mockConfirm }) },
+                },
+            });
+
+            // Act
+            await wrapper.setProps({ eventId: "2" });
+            await flushPromises();
+            finishFirst();
+            await flushPromises();
+
+            // Assert
+            expect(itemOf(wrapper, "compo").id).toBe(9);
+        });
+
+        it("drops the previous event's items and changes when loading fails", async () => {
+            grantAll();
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+            vi.mocked(api.adminEventKompomaattiComposList).mockRejectedValueOnce(new Error("x"));
+
+            await wrapper.setProps({ eventId: "2" });
+            await flushPromises();
+
+            expect(mockToast.error).toHaveBeenCalledWith("ScheduleView.loadFailure");
+            expect(sectionsOf(wrapper).every((s) => s.items.length === 0)).toBe(true);
+            expect(changesOf(wrapper)).toEqual([]);
+        });
+
+        it("hides inactive items when asked", async () => {
+            grantAll();
+            const wrapper = await mountView();
+
+            await wrapper.findComponent({ name: "VSwitch" }).find("input").setValue(false);
+
+            const competitionSection = sectionsOf(wrapper).find((s) => s.kind === "competition")!;
+            expect(competitionSection.items).toEqual([]);
+        });
+    });
+
+    describe("changing", () => {
+        it("changes times on the page without saving", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            const times = [...item.times];
+            times[2] = parseTime("2026-02-27T19:00:00Z");
+
+            await emitChange(wrapper, item, times);
+
+            expect(itemOf(wrapper, "compo").times[2]).toBe(times[2]);
+            expect(api.adminEventKompomaattiComposPartialUpdate).not.toHaveBeenCalled();
+            expect(changesOf(wrapper).map((c) => c.fields.map((f) => f.field))).toEqual([
+                ["compo_start"],
+            ]);
+            expect(wrapper.findComponent(ScheduleTimeline).props("changedKeys")).toEqual(
+                new Set(["compo-3"])
+            );
+        });
+
+        it("undoes changes one at a time", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const original = [...itemOf(wrapper, "compo").times];
+            const once = original.map((v) => v! + HOUR_MS);
+            const twice = original.map((v) => v! + 2 * HOUR_MS);
+            await emitChange(wrapper, itemOf(wrapper, "compo"), once);
+            await emitChange(wrapper, itemOf(wrapper, "compo"), twice);
+
+            await wrapper.find("[data-test='undo']").trigger("click");
+            expect(itemOf(wrapper, "compo").times).toEqual(once);
+            await wrapper.find("[data-test='undo']").trigger("click");
+
+            expect(itemOf(wrapper, "compo").times).toEqual(original);
+            expect(changesOf(wrapper)).toEqual([]);
+            expect(wrapper.find("[data-test='undo']").attributes("disabled")).toBeDefined();
+            expect(wrapper.find("[data-test='save']").attributes("disabled")).toBeDefined();
+        });
+
+        it("undoes with Ctrl+Z", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const original = [...itemOf(wrapper, "program").times];
+            await emitChange(wrapper, itemOf(wrapper, "program"), [
+                original[0],
+                original[1]! + HOUR_MS,
+            ]);
+
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }));
+            await flushPromises();
+
+            expect(itemOf(wrapper, "program").times).toEqual(original);
+            wrapper.unmount();
+        });
+
+        it("ignores Ctrl+Z while dragging", async () => {
+            // Arrange
+            grantAll();
+            const wrapper = await mountView();
+            const original = [...itemOf(wrapper, "program").times];
+            const moved = [original[0], original[1]! + HOUR_MS];
+            await emitChange(wrapper, itemOf(wrapper, "program"), moved);
+            await wrapper
+                .find(".schedule-segment.editable")
+                .trigger("pointerdown", { button: 0, clientX: 100 });
+
+            // Act
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }));
+            await flushPromises();
+
+            // Assert
+            expect(itemOf(wrapper, "program").times).toEqual(moved);
+            window.dispatchEvent(new PointerEvent("pointerup", { clientX: 100 }));
+            wrapper.unmount();
+        });
+    });
+
+    describe("saving", () => {
+        it("saves all changes in one request after the list is confirmed", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const compoItem = itemOf(wrapper, "compo");
+            const compoTimes = [...compoItem.times];
+            compoTimes[2] = parseTime("2026-02-27T19:00:00Z");
+            await emitChange(wrapper, compoItem, compoTimes);
+            const competitionItem = itemOf(wrapper, "competition");
+            await emitChange(
+                wrapper,
+                competitionItem,
+                competitionItem.times.map((v) => (v === null ? null : v + HOUR_MS))
+            );
+            const programItem = itemOf(wrapper, "program");
+            await emitChange(wrapper, programItem, [
+                programItem.times[0],
+                programItem.times[1]! + HOUR_MS,
+            ]);
+
+            await clickSave(wrapper);
+
+            expect(mockSaveModal).toHaveBeenCalled();
+            expect(api.adminEventSchedulePartialUpdate).toHaveBeenCalledTimes(1);
+            expect(api.adminEventSchedulePartialUpdate).toHaveBeenCalledWith({
+                path: { event_pk: 1 },
+                body: {
+                    compos: [{ id: 3, compo_start: "2026-02-27T19:00:00Z" }],
+                    competitions: [
+                        {
+                            id: 4,
+                            participation_end: "2026-02-26T13:00:00Z",
+                            start: "2026-02-27T15:00:00Z",
+                        },
+                    ],
+                    program_events: [{ id: 5, end: "2026-02-27T14:30:00Z" }],
+                },
+            });
+            expect(api.adminEventKompomaattiComposPartialUpdate).not.toHaveBeenCalled();
+            expect(changesOf(wrapper)).toEqual([]);
+            expect(wrapper.find("[data-test='undo']").attributes("disabled")).toBeDefined();
+        });
+
+        it("sends the change from the saved times when an item was dragged twice", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const original = [...itemOf(wrapper, "compo").times];
+            await emitChange(
+                wrapper,
+                itemOf(wrapper, "compo"),
+                original.map((v) => v! + HOUR_MS)
+            );
+            await emitChange(
+                wrapper,
+                itemOf(wrapper, "compo"),
+                original.map((v, i) => (i === 3 ? v! + 2 * HOUR_MS : v! + HOUR_MS))
+            );
+
+            await clickSave(wrapper);
+
+            expect(api.adminEventSchedulePartialUpdate).toHaveBeenCalledWith({
+                path: { event_pk: 1 },
+                body: {
+                    compos: [
+                        {
+                            id: 3,
+                            adding_end: "2026-02-26T22:59:00Z",
+                            editing_end: "2026-02-27T11:00:00Z",
+                            compo_start: "2026-02-27T19:00:00Z",
+                            voting_end: "2026-03-01T12:00:00Z",
+                        },
+                    ],
+                },
+            });
+        });
+
+        it("saves nothing when the list of changes is cancelled", async () => {
+            grantAll();
+            mockSaveModal.mockResolvedValue(false);
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            await clickSave(wrapper);
+
+            expect(api.adminEventSchedulePartialUpdate).not.toHaveBeenCalled();
+            expect(changesOf(wrapper)).toHaveLength(1);
+        });
+
+        it("keeps every change unsaved when saving fails", async () => {
+            grantAll();
+            vi.mocked(api.adminEventSchedulePartialUpdate).mockRejectedValueOnce(new Error("fail"));
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            const wrapper = await mountView();
+            const compoItem = itemOf(wrapper, "compo");
+            const moved = compoItem.times.map((v) => v! + HOUR_MS);
+            await emitChange(wrapper, compoItem, moved);
+            const programItem = itemOf(wrapper, "program");
+            await emitChange(wrapper, programItem, [
+                programItem.times[0],
+                programItem.times[1]! + HOUR_MS,
+            ]);
+
+            await clickSave(wrapper);
+
+            expect(changesOf(wrapper).map((c) => c.item.kind)).toEqual(["compo", "program"]);
+            expect(itemOf(wrapper, "compo").times).toEqual(moved);
+            // The changes can still be undone
+            await wrapper.find("[data-test='undo']").trigger("click");
+            await wrapper.find("[data-test='undo']").trigger("click");
+            expect(changesOf(wrapper)).toEqual([]);
+        });
+    });
+
+    describe("while saving", () => {
+        it("locks the items and ignores undo until the save finishes", async () => {
+            // Arrange
+            grantAll();
+            let finishSave: () => void = () => {};
+            vi.mocked(api.adminEventSchedulePartialUpdate).mockImplementationOnce(
+                (() => new Promise((resolve) => (finishSave = () => resolve({})))) as never
+            );
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            const moved = item.times.map((v) => v! + HOUR_MS);
+            await emitChange(wrapper, item, moved);
+
+            // Act
+            await clickSave(wrapper);
+            const editableWhileSaving = sectionsOf(wrapper).map((s) => s.editable);
+            window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }));
+            await flushPromises();
+            const timesWhileSaving = itemOf(wrapper, "compo").times;
+            finishSave();
+            await flushPromises();
+
+            // Assert
+            expect(editableWhileSaving).toEqual([false, false, false]);
+            expect(timesWhileSaving).toEqual(moved);
+            expect(sectionsOf(wrapper).map((s) => s.editable)).toEqual([true, true, true]);
+            expect(changesOf(wrapper)).toEqual([]);
+            wrapper.unmount();
+        });
+
+        it("shows a generic error when the backend refuses the save", async () => {
+            grantAll();
+            vi.mocked(api.adminEventSchedulePartialUpdate).mockRejectedValueOnce(
+                createMockApiError(400, { compos: ["Not found in this event: 3"] })
+            );
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            await clickSave(wrapper);
+
+            expect(mockToast.error).toHaveBeenCalledWith("ScheduleView.saveFailure");
+            expect(changesOf(wrapper)).toHaveLength(1);
+        });
+
+        it("says that a timed-out save may have gone through", async () => {
+            grantAll();
+            vi.mocked(api.adminEventSchedulePartialUpdate).mockRejectedValueOnce(
+                new TransportError("timeout", new Request("http://test.local/"), new Error("t"))
+            );
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            await clickSave(wrapper);
+
+            expect(mockToast.error).toHaveBeenCalledWith("ScheduleView.saveTimeout");
+            expect(changesOf(wrapper)).toHaveLength(1);
+        });
+    });
+
+    describe("opening an item", () => {
+        async function openCompo(wrapper: Wrapper) {
+            wrapper.findComponent(ScheduleTimeline).vm.$emit("open", itemOf(wrapper, "compo"));
+            await flushPromises();
+            return wrapper.findComponent({ name: "ScheduleItemDialog" });
+        }
+
+        it("shows the item's details with a link to its edit page", async () => {
+            grantAll();
+            const wrapper = await mountView();
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("modelValue")).toBe(true);
+            expect(dialog.props("item")).toMatchObject({ kind: "compo", id: 3 });
+            expect(dialog.props("editTo")).toEqual({
+                name: "compos-edit",
+                params: { eventId: "1", id: 3 },
+            });
+        });
+
+        it("has no edit link for an item the user may only view", async () => {
+            permissions.add("view_compo");
+            const wrapper = await mountView();
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("modelValue")).toBe(true);
+            expect(dialog.props("editTo")).toBeNull();
+        });
+
+        it("passes the saved times of an item with unsaved changes", async () => {
+            grantAll();
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            const saved = [...item.times];
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            const dialog = await openCompo(wrapper);
+
+            expect(dialog.props("savedTimes")).toEqual(saved);
+        });
+    });
+
+    describe("leaving with unsaved changes", () => {
+        it("leaves without asking when nothing has changed", async () => {
+            grantAll();
+            await mountView();
+
+            const result = await routeGuards.leave[0]!();
+
+            expect(mockConfirm).not.toHaveBeenCalled();
+            expect(result).toBe(true);
+        });
+
+        it.each([
+            ["leave", true],
+            ["leave", false],
+            ["update", true],
+            ["update", false],
+        ] as const)("asks before %s, and follows the answer %s", async (guard, answer) => {
+            grantAll();
+            mockConfirm.mockResolvedValue(answer);
+            const wrapper = await mountView();
+            const item = itemOf(wrapper, "compo");
+            await emitChange(
+                wrapper,
+                item,
+                item.times.map((v) => v! + HOUR_MS)
+            );
+
+            const result = await routeGuards[guard][0]!();
+
+            expect(mockConfirm).toHaveBeenCalledWith("ScheduleView.confirmDiscard");
+            expect(result).toBe(answer);
+        });
+    });
+});

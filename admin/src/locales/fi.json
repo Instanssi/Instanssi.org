@@ -138,7 +138,8 @@
         "arkistoVideos": "Videot",
         "apiTokens": "API-avaimet",
         "auditLog": "Muutosloki",
-        "infodesk": "Infotiski"
+        "infodesk": "Infotiski",
+        "schedule": "Aikataulu"
       }
     },
     "MainNavigation": {
@@ -1149,6 +1150,77 @@
         "activeOff": "Ohjelmanumero on piilotettu",
         "activeHintOn": "Ohjelmanumero näkyy ohjelmassa",
         "activeHintOff": "Ohjelmanumero on piilotettu ohjelmasta"
+      }
+    },
+    "ScheduleView": {
+      "title": "Aikataulu",
+      "sections": {
+        "compo": "Kompot",
+        "competition": "Kilpailut",
+        "program": "Ohjelmatapahtumat"
+      },
+      "kinds": {
+        "compo": "Kompo",
+        "competition": "Kilpailu",
+        "program": "Ohjelmatapahtuma"
+      },
+      "fields": {
+        "compo": {
+          "adding_end": "Entryjen lisäyksen takaraja",
+          "editing_end": "Entryjen muokkauksen takaraja",
+          "compo_start": "Kompon alku",
+          "voting_end": "Äänestyksen loppu"
+        },
+        "competition": {
+          "participation_end": "Ilmoittautumisen takaraja",
+          "start": "Alku",
+          "end": "Loppu"
+        },
+        "program": {
+          "start": "Alku",
+          "end": "Loppu"
+        }
+      },
+      "legend": {
+        "adding": "Entryjen lisäys",
+        "editing": "Entryjen muokkaus",
+        "compoStart": "Kompon alku",
+        "voting": "Äänestysaika",
+        "participation": "Ilmoittautuminen",
+        "competition": "Kilpailu",
+        "program": "Ohjelmatapahtuma"
+      },
+      "zoomIn": "Lähennä",
+      "zoomOut": "Loitonna",
+      "eventDays": "Tapahtumapäivät",
+      "fitAll": "Näytä kaikki",
+      "goToNow": "Nyt",
+      "snap": "Tarttuminen",
+      "snapMinutes": "{minutes} min",
+      "showInactive": "Näytä ei-aktiiviset",
+      "help": "Raahaa palkkia siirtääksesi sitä jaksoa. Raahaa palkin reunaa tai vinoneliötä muuttaaksesi yhtä aikaa. Pidä Shift pohjassa raahatessa siirtääksesi kohteen kaikkia aikoja. Esc peruu raahauksen. Napsauta nähdäksesi tiedot. Muutokset tallentuvat vasta, kun painat Tallenna.",
+      "empty": "Ei mitään",
+      "loadFailure": "Aikataulun lataus epäonnistui.",
+      "saveFailure": "Muutosten tallennus epäonnistui. Mitään ei tallennettu.",
+      "saveTimeout": "Tallennus ei valmistunut ajoissa, joten se saattoi onnistua tai epäonnistua. Muutokset säilytettiin, ja ne voi tallentaa turvallisesti uudelleen.",
+      "undo": "Kumoa",
+      "save": "Tallenna",
+      "undoHint": "Kumoa viimeisin muutos (Ctrl+Z)",
+      "unsaved": "Tallentamattomia muutoksia",
+      "saveSuccess": "Tallennettu. Tallennettuja kohteita: {count}.",
+      "confirmDiscard": "Aikataulussa on tallentamattomia muutoksia. Poistutaanko ja hylätäänkö ne?",
+      "saveDialog": {
+        "title": "Tallenna muutokset",
+        "intro": "Seuraavat ajat tallennetaan:",
+        "item": "Kohde",
+        "field": "Aika",
+        "before": "Ennen",
+        "after": "Jälkeen",
+        "difference": "Muutos"
+      },
+      "itemDialog": {
+        "inactive": "Ei-aktiivinen",
+        "saved": "Tallennettu:"
       }
     },
     "UploadsView": {

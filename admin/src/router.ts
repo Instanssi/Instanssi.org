@@ -182,6 +182,21 @@ const router = createRouter({
             props: true,
             component: () => import("@/views/blog/BlogView.vue"),
         },
+        // Schedule of compos, competitions and program events
+        {
+            path: "/:eventId(\\d+)/schedule",
+            name: "schedule",
+            meta: {
+                requireAuth: true,
+                requireAnyViewPermission: [
+                    PermissionTarget.COMPO,
+                    PermissionTarget.COMPETITION,
+                    PermissionTarget.PROGRAMME_EVENT,
+                ],
+            },
+            props: true,
+            component: () => import("@/views/schedule/ScheduleView.vue"),
+        },
         // Program Events
         {
             path: "/:eventId(\\d+)/program",
@@ -591,10 +606,14 @@ const router = createRouter({
 router.beforeEach((to) => {
     const requireAuth = (to.meta?.requireAuth ?? false) as boolean;
     const viewPerm = to.meta?.requireViewPermission as PermissionTarget | undefined;
+    const anyViewPerms = to.meta?.requireAnyViewPermission as PermissionTarget[] | undefined;
     if (requireAuth && !authService.isLoggedIn()) {
         console.debug("Not logged in, redirecting to login page.");
         return { name: "login" };
     } else if (viewPerm && !authService.canView(viewPerm)) {
+        console.debug("No permissions to view, redirecting to index page.");
+        return { name: "index" };
+    } else if (anyViewPerms && !anyViewPerms.some((perm) => authService.canView(perm))) {
         console.debug("No permissions to view, redirecting to index page.");
         return { name: "index" };
     } else if (to.name === "login" && authService.isLoggedIn()) {

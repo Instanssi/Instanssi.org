@@ -50,6 +50,8 @@ export type NavigationLink = {
     to?: string;
     children?: NavigationLink[];
     requirePerm?: PermissionTarget;
+    /** Shown when the user can view any one of these. */
+    requireAnyPerm?: PermissionTarget[];
     noEventId?: boolean;
 };
 export type NavigationLinks = NavigationLink[];
@@ -63,6 +65,7 @@ const { event } = toRefs(props);
 function isVisible(item: NavigationLink): boolean {
     return (
         (!item.requirePerm || authService.canView(item.requirePerm)) &&
+        (!item.requireAnyPerm || item.requireAnyPerm.some((p) => authService.canView(p))) &&
         (!!item.noEventId || !!event.value)
     );
 }

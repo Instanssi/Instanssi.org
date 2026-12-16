@@ -150,6 +150,15 @@ export type Competition = {
 };
 
 /**
+ * Times of a competition as the client last saw them.
+ */
+export type CompetitionExpectedTimesRequest = {
+    participation_end?: string;
+    start?: string;
+    end?: string | null;
+};
+
+/**
  * Staff serializer for competition participations.
  *
  * Requires queryset to have with_rank() annotation applied.
@@ -211,6 +220,34 @@ export type CompetitionRequest = {
     show_results?: boolean;
     active?: boolean;
     hide_from_archive?: boolean;
+};
+
+export type CompetitionTimes = {
+    readonly id: number;
+    /**
+     * Participation deadline
+     */
+    readonly participation_end: string;
+    /**
+     * Competition start
+     */
+    readonly start: string;
+    /**
+     * Competition end
+     */
+    readonly end: string | null;
+};
+
+/**
+ * New times of one competition. Only the given times are changed. `expected` holds the
+ * current value of each of them as the client saw it, to detect changes made by someone else.
+ */
+export type CompetitionTimesUpdateRequest = {
+    participation_end?: string;
+    start?: string;
+    end?: string | null;
+    id: number;
+    expected?: CompetitionExpectedTimesRequest;
 };
 
 /**
@@ -389,6 +426,16 @@ export type CompoEntryRequest = {
 };
 
 /**
+ * Times of a compo as the client last saw them.
+ */
+export type CompoExpectedTimesRequest = {
+    adding_end?: string;
+    editing_end?: string;
+    compo_start?: string;
+    voting_end?: string;
+};
+
+/**
  * Staff serializer for compos.
  */
 export type CompoRequest = {
@@ -452,6 +499,39 @@ export type CompoRequest = {
      * Thumbnail settings
      */
     thumbnail_pref?: ThumbnailPrefEnum;
+};
+
+export type CompoTimes = {
+    readonly id: number;
+    /**
+     * Entry adding deadline
+     */
+    readonly adding_end: string;
+    /**
+     * Entry editing deadline
+     */
+    readonly editing_end: string;
+    /**
+     * Compo start time
+     */
+    readonly compo_start: string;
+    /**
+     * Voting end time
+     */
+    readonly voting_end: string;
+};
+
+/**
+ * New times of one compo. Only the given times are changed. `expected` holds the current
+ * value of each of them as the client saw it, to detect changes made by someone else.
+ */
+export type CompoTimesUpdateRequest = {
+    adding_end?: string;
+    editing_end?: string;
+    compo_start?: string;
+    voting_end?: string;
+    id: number;
+    expected?: CompoExpectedTimesRequest;
 };
 
 /**
@@ -1783,6 +1863,15 @@ export type PatchedReceiptRequest = {
 };
 
 /**
+ * Request body for changing the times of several schedule items at once.
+ */
+export type PatchedScheduleUpdateRequest = {
+    compos?: Array<CompoTimesUpdateRequest>;
+    competitions?: Array<CompetitionTimesUpdateRequest>;
+    program_events?: Array<ProgramEventTimesUpdateRequest>;
+};
+
+/**
  * Staff serializer for StoreItem model.
  */
 export type PatchedStoreItemRequest = {
@@ -2085,6 +2174,14 @@ export type ProgramEvent = {
 };
 
 /**
+ * Times of a program event as the client last saw them.
+ */
+export type ProgramEventExpectedTimesRequest = {
+    start?: string;
+    end?: string | null;
+};
+
+/**
  * Staff serializer for programme events.
  */
 export type ProgramEventRequest = {
@@ -2130,6 +2227,23 @@ export type ProgramEventRequest = {
     wiki_url?: string | string;
     event_type?: EventTypeEnum;
     active?: boolean;
+};
+
+export type ProgramEventTimes = {
+    readonly id: number;
+    readonly start: string;
+    readonly end: string | null;
+};
+
+/**
+ * New times of one program event. Only the given times are changed. `expected` holds the
+ * current value of each of them as the client saw it, to detect changes made by someone else.
+ */
+export type ProgramEventTimesUpdateRequest = {
+    start?: string;
+    end?: string | null;
+    id: number;
+    expected?: ProgramEventExpectedTimesRequest;
 };
 
 /**
@@ -2560,6 +2674,23 @@ export type ReorderEntriesOk = {
 export type ReorderEntriesRequestRequest = {
     compo: number;
     entry_ids: Array<number>;
+};
+
+/**
+ * Times of the schedule items that were changed, after the change.
+ */
+export type Schedule = {
+    compos: Array<CompoTimes>;
+    competitions: Array<CompetitionTimes>;
+    program_events: Array<ProgramEventTimes>;
+};
+
+/**
+ * Response when an item was changed by someone else since the client loaded it: nothing was
+ * saved, and `conflicts` holds the current times of the items that changed.
+ */
+export type ScheduleConflict = {
+    conflicts: Schedule;
 };
 
 /**
@@ -4140,6 +4271,23 @@ export type ReceiptWritable = {
      * Receipt content
      */
     content?: string | null;
+};
+
+/**
+ * Times of the schedule items that were changed, after the change.
+ */
+export type ScheduleWritable = {
+    compos: Array<unknown>;
+    competitions: Array<unknown>;
+    program_events: Array<unknown>;
+};
+
+/**
+ * Response when an item was changed by someone else since the client loaded it: nothing was
+ * saved, and `conflicts` holds the current times of the items that changed.
+ */
+export type ScheduleConflictWritable = {
+    conflicts: ScheduleWritable;
 };
 
 /**
@@ -6109,6 +6257,29 @@ export type AdminEventProgramEventsImportCreateResponses = {
 
 export type AdminEventProgramEventsImportCreateResponse =
     AdminEventProgramEventsImportCreateResponses[keyof AdminEventProgramEventsImportCreateResponses];
+
+export type AdminEventSchedulePartialUpdateData = {
+    body?: PatchedScheduleUpdateRequest;
+    path: {
+        event_pk: number;
+    };
+    query?: never;
+    url: "/api/v2/admin/event/{event_pk}/schedule/";
+};
+
+export type AdminEventSchedulePartialUpdateErrors = {
+    409: ScheduleConflict;
+};
+
+export type AdminEventSchedulePartialUpdateError =
+    AdminEventSchedulePartialUpdateErrors[keyof AdminEventSchedulePartialUpdateErrors];
+
+export type AdminEventSchedulePartialUpdateResponses = {
+    200: Schedule;
+};
+
+export type AdminEventSchedulePartialUpdateResponse =
+    AdminEventSchedulePartialUpdateResponses[keyof AdminEventSchedulePartialUpdateResponses];
 
 export type AdminEventStoreItemVariantsListData = {
     body?: never;
